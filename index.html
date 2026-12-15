@@ -1,0 +1,1108 @@
+<!doctype html>
+<html lang="ro">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#1D4ED8">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Contabilitate">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" type="image/png" href="icon-192.png">
+<title>Contabilitate pe nivele</title>
+<meta name="claude:search" content="Aplicație de învățare pentru examenul la Contabilitate financiară din Republica Moldova. Cele 33 de teme au teorie, conturi, formule contabile, flashcard-uri și teste pe 5 nivele, cu întrebări extravagante la nivelul final, plus mod examen cu cronometru. Seamănă cu un joc de quiz, cu progres salvat pe dispozitiv.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=IBM+Plex+Mono:wght@500;600&display=swap">
+<style>
+/* Layout: sticky top bar, one centered column (max 880px), cards for topics, one-question-at-a-time quiz */
+:root{
+  --bg:#F4F6FA; --card:#FFFFFF; --ink:#0B1F3A; --muted:#52627A; --line:#DCE3EE;
+  --accent:#1D4ED8; --accent-ink:#FFFFFF; --soft:#E8EEFB;
+  --ok:#0F7B55; --ok-bg:#E3F5EC; --bad:#B42318; --bad-bg:#FDEBEA;
+  --gold:#8A5A00; --gold-bg:#FEF3C7; --gold-line:#E8C766;
+  --font:'Inter',system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;
+  --mono:'IBM Plex Mono',ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#0B1220; --card:#121C30; --ink:#E8EEF9; --muted:#9AA9C2; --line:#25324B;
+  --accent:#6C9BFF; --accent-ink:#0B1220; --soft:#172544;
+  --ok:#4ADE9B; --ok-bg:#0F2F25; --bad:#FF8A80; --bad-bg:#3A1713;
+  --gold:#FBBF24; --gold-bg:#3A2C0B; --gold-line:#6B5316; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#0B1220; --card:#121C30; --ink:#E8EEF9; --muted:#9AA9C2; --line:#25324B;
+  --accent:#6C9BFF; --accent-ink:#0B1220; --soft:#172544;
+  --ok:#4ADE9B; --ok-bg:#0F2F25; --bad:#FF8A80; --bad-bg:#3A1713;
+  --gold:#FBBF24; --gold-bg:#3A2C0B; --gold-line:#6B5316; color-scheme:dark}
+*{box-sizing:border-box}
+html{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+body{background:var(--bg);color:var(--ink);font:400 16px/1.55 var(--font);margin:0}
+button{font:inherit;color:inherit;cursor:pointer}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px;border-radius:6px}
+.bar{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:var(--card);border-bottom:1px solid var(--line)}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:10;background:var(--card)}
+.wrap{max-width:880px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.bar .wrap{display:flex;align-items:center;gap:12px;padding-block:10px;flex-wrap:wrap}
+.brand{font-weight:700;letter-spacing:-.01em;border:0;background:none;padding:0;margin-right:auto;font-size:17px}
+.brand span{color:var(--accent)}
+nav{display:flex;gap:4px;flex-wrap:wrap}
+nav button{border:0;background:none;padding:7px 12px;border-radius:999px;font-weight:500;color:var(--muted);font-size:14px}
+nav button:hover,nav button.on{background:var(--soft);color:var(--ink)}
+main{padding-block:24px 56px}
+h1{font-size:clamp(28px,6vw,40px);line-height:1.1;letter-spacing:-.025em;margin:0 0 8px;text-wrap:balance}
+h2{font-size:20px;letter-spacing:-.01em;margin:28px 0 12px;text-wrap:balance}
+h3{font-size:16px;margin:0 0 6px}
+p{margin:0 0 12px}
+.muted{color:var(--muted)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px}
+.grid{display:grid;gap:12px}
+.g3{grid-template-columns:repeat(auto-fit,minmax(220px,1fr))}
+.hero{display:grid;gap:16px;margin-bottom:8px}
+.rank{display:grid;gap:10px}
+.rank b{font-size:18px}
+.meter{height:8px;border-radius:99px;background:var(--soft);overflow:hidden}
+.meter i{display:block;height:100%;background:var(--accent);border-radius:99px;transition:width .4s}
+.btn{border:1px solid var(--line);background:var(--card);padding:11px 16px;border-radius:10px;font-weight:600;text-align:left;transition:transform .12s,border-color .12s}
+.btn:hover{border-color:var(--accent);transform:translateY(-1px)}
+.btn.pri{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+.btn.sm{padding:8px 12px;font-size:14px}
+.btn small{display:block;font-weight:400;opacity:.8;font-size:13px}
+.search{width:100%;padding:12px 14px;border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink);font:inherit}
+.chips{display:flex;gap:6px;flex-wrap:wrap;margin:12px 0}
+.chip{border:1px solid var(--line);background:var(--card);padding:6px 12px;border-radius:999px;font-size:14px}
+.chip.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.list{display:grid;gap:8px}
+.row{display:grid;grid-template-columns:42px minmax(0,1fr) auto;gap:12px;align-items:center;text-align:left;border:1px solid var(--line);background:var(--card);border-radius:12px;padding:12px 14px;width:100%}
+.row:hover{border-color:var(--accent)}
+.num{font-family:var(--mono);font-weight:600;background:var(--soft);border-radius:8px;height:36px;display:grid;place-items:center;font-size:14px}
+.row.done .num{background:var(--ok-bg);color:var(--ok)}
+.row .t{font-weight:600;line-height:1.3}
+.row .g{font-size:13px;color:var(--muted)}
+.dots{display:flex;gap:3px}
+.dots i{width:9px;height:9px;border-radius:3px;background:var(--line)}
+.dots i.f{background:var(--ok)}
+.tabs{display:flex;gap:6px;flex-wrap:wrap;margin:16px 0}
+.tabs button{border:1px solid var(--line);background:var(--card);padding:8px 14px;border-radius:999px;font-weight:500;font-size:14px}
+.tabs button.on{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+ul.th{padding-left:20px;margin:0;display:grid;gap:10px}
+dl{margin:0;display:grid;gap:10px}
+dt{font-weight:600}
+dd{margin:0;color:var(--muted)}
+.tw{overflow-x:auto}
+table{border-collapse:collapse;width:100%;min-width:420px}
+th,td{text-align:left;padding:9px 10px;border-bottom:1px solid var(--line);vertical-align:top;font-size:15px}
+th{font-size:12px;text-transform:uppercase;letter-spacing:.06em;color:var(--muted)}
+.code{font-family:var(--mono);font-weight:600;color:var(--accent)}
+.je{display:grid;gap:8px}
+.je .d{font-size:15px}
+.je .f{font-family:var(--mono);font-weight:600;display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.pill{background:var(--soft);border-radius:8px;padding:4px 10px;font-size:14px}
+.pill.s{background:var(--gold-bg);color:var(--gold)}
+.fc{min-height:210px;display:grid;place-items:center;text-align:center;padding:24px;cursor:pointer;font-size:19px;font-weight:500}
+.fc.back{background:var(--soft);border-color:var(--accent)}
+.fc small{display:block;color:var(--muted);font-size:13px;font-weight:400;margin-top:10px}
+.act{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.q-top{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:12px}
+.lv{font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;padding:4px 10px;border-radius:999px;background:var(--soft)}
+.lv.l5{background:var(--gold-bg);color:var(--gold);border:1px solid var(--gold-line)}
+.q-top .sp{margin-left:auto;font-family:var(--mono);font-size:14px}
+.q{font-size:20px;line-height:1.4;font-weight:600;margin:0 0 16px;text-wrap:pretty}
+.opts{display:grid;gap:8px}
+.opt{display:grid;grid-template-columns:28px minmax(0,1fr);gap:10px;text-align:left;border:1px solid var(--line);background:var(--card);border-radius:12px;padding:12px 14px;align-items:start}
+.opt:hover:not(:disabled){border-color:var(--accent)}
+.opt b{font-family:var(--mono);color:var(--muted)}
+.opt.ok{border-color:var(--ok);background:var(--ok-bg)}
+.opt.bad{border-color:var(--bad);background:var(--bad-bg)}
+.opt:disabled{cursor:default}
+.expl{margin-top:14px;padding:14px;border-radius:12px;background:var(--soft)}
+.expl.ok b{color:var(--ok)} .expl.bad b{color:var(--bad)}
+.lvc{display:grid;grid-template-columns:48px minmax(0,1fr) auto;gap:14px;align-items:center;text-align:left;width:100%;padding:16px}
+.lvc .big{font-family:var(--mono);font-size:22px;font-weight:600;width:48px;height:48px;border-radius:12px;background:var(--soft);display:grid;place-items:center}
+.lvc.l5 .big{background:var(--gold-bg);color:var(--gold)}
+.lvc.lock{opacity:.55}
+.score{font-size:56px;font-weight:700;letter-spacing:-.03em;line-height:1}
+.rev{display:grid;gap:10px;margin-top:12px}
+.rev .card{padding:14px}
+.tick{font-size:22px;font-weight:600;line-height:1.35}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+@media (max-width:520px){.row{grid-template-columns:38px minmax(0,1fr)}.row .dots{grid-column:2}.q{font-size:18px}}
+</style>
+</head>
+<body>
+
+<header class="bar"><div class="wrap">
+  <button class="brand" data-act="go" data-to="#acasa">Contabilitate <span>pe nivele</span></button>
+  <nav aria-label="Navigare principală">
+    <button data-act="go" data-to="#acasa" data-nav="acasa">Teme</button>
+    <button data-act="go" data-to="#nivele" data-nav="nivele">Nivele</button>
+    <button data-act="go" data-to="#examen" data-nav="examen">Examen</button>
+    <button data-act="go" data-to="#bilet" data-nav="bilet">Bilet</button>
+  </nav>
+</div></header>
+<main class="wrap" id="app" aria-live="polite"></main>
+<script>
+window.TOPICS = [];
+const Q = (l, q, c, a, b, d, e) => ({ l, q, o: [c, a, b, d], e });
+const J = (d, dt, ct, s) => ({ d, dt, ct, s });
+window.TOPICS.push(
+{ n: 1, g: "Bazele", t: "Rolul contabilității în mediul de afaceri",
+  th: [
+    "Contabilitatea este sistemul de colectare, înregistrare, grupare și raportare a informației despre activitatea economică a entității, exprimată în unități bănești.",
+    "Rolul principal: oferă informația financiară necesară pentru luarea deciziilor de către utilizatori.",
+    "Utilizatori interni: administratorii, managerii, fondatorii. Utilizatori externi: investitorii, creditorii (băncile), furnizorii, clienții, statul (organele fiscale), angajații.",
+    "Funcții: de informare, de control, de analiză, de protecție a patrimoniului, de prognoză.",
+    "Contabilitatea financiară produce informație pentru utilizatorii externi și este reglementată de standarde. Contabilitatea de gestiune servește conducerii interne.",
+    "Produsul final: situațiile financiare (bilanțul, raportul privind profitul și pierderea, raportul privind fluxul de numerar, raportul privind modificările capitalului propriu, notele explicative)."
+  ],
+  k: [["Entitate", "Persoana juridică (sau întreprinzătorul) care ține contabilitatea."], ["Utilizatori ai informației", "Persoanele interesate de situația financiară: interni și externi."], ["Situații financiare", "Setul de rapoarte care descrie poziția și performanța financiară."], ["Document justificativ", "Actul care confirmă o operațiune economică și stă la baza înregistrării."], ["Patrimoniu", "Totalul activelor și datoriilor entității."]],
+  a: [], j: [],
+  q: [
+    Q(1, "Care este scopul principal al contabilității financiare?", "Furnizarea informației despre situația financiară pentru luarea deciziilor", "Calcularea impozitelor personale ale angajaților", "Reducerea numărului de angajați", "Stabilirea prețurilor de piață", "Contabilitatea oferă utilizatorilor informația necesară pentru decizii economice."),
+    Q(2, "Care dintre următorii este utilizator EXTERN al informației contabile?", "Banca care acordă un credit", "Directorul entității", "Șeful departamentului de vânzări", "Contabilul-șef", "Creditorii sunt utilizatori externi. Conducerea și managerii sunt utilizatori interni."),
+    Q(3, "Care element NU face parte din setul de situații financiare?", "Statul de personal", "Bilanțul", "Raportul privind profitul și pierderea", "Raportul privind fluxul de numerar", "Statul de personal este un document intern de evidență a personalului, nu o situație financiară."),
+    Q(4, "Contabilitatea de gestiune se deosebește de cea financiară prin faptul că:", "servește în primul rând utilizatorii interni și nu este strict reglementată de standarde", "este obligatorie pentru publicare", "este destinată doar organelor fiscale", "nu folosește unități bănești", "Contabilitatea de gestiune ajută managementul (costuri, bugete) și are format liber."),
+    Q(5, "Un dragon își deschide afacerea de păstrare a comorii. Creditorul lui, cavalerul bancar, cere informații despre solvabilitate. Ce fel de utilizator este cavalerul și ce document cere?", "Utilizator extern; situațiile financiare ale dragonului", "Utilizator intern; registrul intern de foc", "Utilizator intern; fișa de post a dragonului", "Nu este utilizator; contabilitatea e secretă pentru toți", "Creditorul (banca) este utilizator extern și analizează situațiile financiare, în special bilanțul, ca să evalueze solvabilitatea.")
+  ] },
+{ n: 2, g: "Bazele", t: "Principiile de bază ale contabilității și cerințele calitative ale informației",
+  th: [
+    "Principii de bază: continuitatea activității, permanența metodelor, prudența, prevalența economicului asupra juridicului, independența perioadelor (angajamentul), evaluarea separată, necompensarea, intangibilitatea bilanțului de deschidere, importanța semnificativă.",
+    "Continuitatea: entitatea va activa în viitorul previzibil, fără intenția de lichidare.",
+    "Permanența metodelor: politicile de contabilitate se aplică consecvent de la o perioadă la alta.",
+    "Prudența: pierderile și cheltuielile probabile se recunosc imediat, veniturile doar când sunt realizate.",
+    "Independența perioadelor: veniturile și cheltuielile se atribuie perioadei la care se referă, nu momentului plății.",
+    "Necompensarea: activele nu se compensează cu datoriile, iar veniturile nu se compensează cu cheltuielile.",
+    "Cerințe calitative ale informației: inteligibilitate, relevanță, credibilitate, comparabilitate."
+  ],
+  k: [["Prudență", "Evitarea supraevaluării activelor și veniturilor."], ["Independența perioadelor", "Recunoașterea după angajament, nu după plată."], ["Necompensare", "Fiecare element se arată separat, fără netare."], ["Relevanță", "Informația influențează deciziile utilizatorilor."], ["Credibilitate", "Informația este fidelă, completă și verificabilă."]],
+  a: [], j: [],
+  q: [
+    Q(1, "Principiul continuității activității presupune că entitatea:", "va activa în viitorul previzibil, fără intenția de lichidare", "se va lichida la sfârșitul anului", "nu are datorii", "își schimbă metodele anual", "Situațiile se întocmesc presupunând că activitatea continuă."),
+    Q(2, "Principiul prudenței înseamnă:", "recunoașterea pierderilor probabile imediat, iar a veniturilor doar când sunt realizate", "recunoașterea tuturor veniturilor probabile din start", "compensarea veniturilor cu cheltuielile", "ignorarea riscurilor", "Prudența protejează utilizatorii de o imagine prea optimistă."),
+    Q(3, "Principiul necompensării interzice:", "compensarea activelor cu datoriile și a veniturilor cu cheltuielile", "înregistrarea cheltuielilor în avans", "folosirea mai multor conturi", "calcularea amortizării", "Elementele se prezintă brut, separat."),
+    Q(4, "Entitatea a primit marfa cu riscurile și beneficiile transferate, dar contractul nu a fost semnat de ambele părți. Ce principiu justifică recunoașterea mărfii ca stoc?", "Prevalența economicului asupra juridicului", "Necompensarea", "Intangibilitatea bilanțului de deschidere", "Permanența metodelor", "Contează esența economică a operațiunii, nu doar forma juridică."),
+    Q(5, "Un vrăjitor schimbă metoda de evaluare a stocurilor în fiecare lună, după fazele lunii. Ce principiu încalcă?", "Permanența metodelor", "Continuitatea activității", "Necompensarea", "Independența perioadelor", "Metodele și politicile contabile trebuie aplicate consecvent, ca informația să fie comparabilă.")
+  ] },
+{ n: 3, g: "Imobilizări", t: "Componența, clasificarea și caracteristica imobilizărilor necorporale",
+  th: [
+    "Imobilizările necorporale sunt active nemonetare identificabile, fără formă materială, controlate de entitate, care aduc beneficii economice pe o perioadă mai mare de 12 luni.",
+    "Componența: brevete, licențe, programe informatice, drepturi de autor, mărci comerciale, fondul comercial, cheltuieli de dezvoltare, alte drepturi.",
+    "Clasificare după proveniență: procurate, create în interiorul entității, primite ca aport la capital.",
+    "Clasificare după durata de utilizare: durată determinată (se amortizează) și durată nedeterminată.",
+    "Evaluarea inițială: la costul de achiziție sau de producție.",
+    "Conturile principale: 111, 112, 113."
+  ],
+  k: [["Brevet", "Drept exclusiv asupra unei invenții."], ["Licență", "Dreptul de a utiliza un obiect al proprietății intelectuale."], ["Fond comercial", "Surplusul plătit la achiziția unei afaceri peste valoarea activelor nete."], ["Durata de utilizare", "Perioada în care activul aduce beneficii entității."]],
+  a: [["111", "Imobilizări necorporale în curs de execuție", "Activ, sold debitor"], ["112", "Imobilizări necorporale", "Activ, sold debitor"], ["113", "Amortizarea imobilizărilor necorporale", "Cont de reglementare, sold creditor"]],
+  j: [],
+  q: [
+    Q(1, "Care este caracteristica de bază a imobilizărilor necorporale?", "Nu au formă materială", "Se consumă într-o singură perioadă", "Se procură doar cu numerar", "Au formă materială și durată sub 1 an", "Sunt active fără substanță fizică, dar cu beneficii pe termen lung."),
+    Q(2, "Care dintre următoarele este imobilizare necorporală?", "Licența unui program de contabilitate, procurată pe 3 ani", "Un laptop", "Un stoc de hârtie pentru imprimantă", "Creanța față de un client", "Programele informatice și licențele sunt necorporale. Laptopul este corporal."),
+    Q(3, "Pe ce cont se ține evidența imobilizărilor necorporale puse în funcțiune?", "112", "111", "113", "123", "111 este pentru cele în curs de execuție, iar 113 reflectă amortizarea."),
+    Q(4, "Despre contul 113 se poate afirma:", "reflectă amortizarea acumulată a imobilizărilor necorporale și are sold creditor", "reflectă costul de achiziție", "este cont de venituri", "se folosește pentru terenuri", "Contul 113 se creditează cu amortizarea calculată."),
+    Q(5, "„Broasca Țestoasă SRL” procură marca „Cântecul Țestoasei” pentru 5 ani. Cum se clasifică activul?", "Imobilizare necorporală cu durată determinată", "Stoc de mărfuri", "Imobilizare corporală", "Creanță comercială", "Marca este un drept fără formă materială. Durata de 5 ani este determinată, deci se amortizează.")
+  ] },
+{ n: 4, g: "Imobilizări", t: "Contabilitatea intrării imobilizărilor necorporale",
+  th: [
+    "Intrări: procurare contra plată, creare în interiorul entității (dezvoltare), aport la capital, primire cu titlu gratuit.",
+    "Costul de achiziție = prețul de cumpărare + taxele nerecuperabile + cheltuielile direct atribuibile. TVA deductibil nu intră în cost.",
+    "Dacă activul nu este încă pregătit de utilizare, se ține pe contul 111, apoi se trece pe 112.",
+    "Documentele: factura, contractul de licență, actul de primire-predare."
+  ],
+  k: [["Cost de achiziție", "Prețul plătit plus cheltuielile necesare aducerii activului în stare de utilizare."], ["Aport la capital", "Bun adus de fondator în contul capitalului social."]],
+  a: [["112", "Imobilizări necorporale", "Se debitează la intrare"], ["521", "Datorii comerciale curente", "Se creditează la factura furnizorului"], ["534", "Datorii față de buget", "Pentru TVA deductibil, se debitează"], ["313", "Capital nevărsat", "Pentru aport în natură"]],
+  j: [
+    J("Procurarea licenței (factura furnizorului, fără TVA)", "112", "521", "12 000"),
+    J("TVA deductibil (20%)", "534", "521", "2 400"),
+    J("Plata către furnizor", "521", "242", "14 400"),
+    J("Licență primită ca aport (capitalul subscris deja înregistrat)", "112", "313", "8 000")
+  ],
+  q: [
+    Q(1, "Cum se evaluează inițial o imobilizare necorporală procurată?", "La costul de achiziție", "La valoarea de piață a unui activ similar al concurentului", "La valoarea nominală a capitalului", "La valoarea reziduală", "Evaluarea inițială se face la cost."),
+    Q(2, "Formula contabilă la procurarea unei licențe de la furnizor (fără TVA):", "Dt 112 Ct 521", "Dt 521 Ct 112", "Dt 113 Ct 521", "Dt 242 Ct 112", "Se majorează activul (debit) și apare datoria față de furnizor (credit)."),
+    Q(3, "Licența costă 10 000 lei plus TVA 20%, TVA-ul fiind deductibil. Ce sumă se înregistrează în Dt 112?", "10 000", "12 000", "2 000", "8 000", "TVA deductibil se trece separat în debitul contului 534."),
+    Q(4, "Fondatorul aduce ca aport o licență evaluată la 8 000 lei (capitalul subscris este înregistrat). Formula:", "Dt 112 Ct 313 în sumă de 8 000", "Dt 112 Ct 311 în sumă de 8 000", "Dt 311 Ct 112 în sumă de 8 000", "Dt 112 Ct 521 în sumă de 8 000", "Aportul în natură stinge capitalul nevărsat (313)."),
+    Q(5, "Un cosmonaut vinde entității „Luna SRL” dreptul de a folosi formula secretă „praf de stele”: 5 000 lei plus TVA 20%, plata ulterior. Care înregistrări sunt corecte?", "Dt 112 Ct 521 5 000 și Dt 534 Ct 521 1 000", "Dt 211 Ct 521 5 000 și Dt 534 Ct 521 1 000", "Dt 112 Ct 242 6 000", "Dt 521 Ct 112 5 000", "Formula este un drept necorporal (112). Plata ulterioară creează datorie comercială (521) și TVA deductibil.")
+  ] },
+{ n: 5, g: "Imobilizări", t: "Contabilitatea amortizării și ieșirii imobilizărilor necorporale",
+  th: [
+    "Amortizarea este repartizarea sistematică a valorii amortizabile pe durata de utilizare a activului.",
+    "Valoarea amortizabilă = costul − valoarea reziduală.",
+    "Metode: liniară, degresivă (soldul descrescător), proporțională cu volumul producției.",
+    "Liniar: amortizarea anuală = (cost − valoare reziduală) / durata de utilizare.",
+    "Ieșirea: vânzare, casare, aport, donație. Valoarea contabilă = cost − amortizarea acumulată.",
+    "La vânzare: venit din vânzare (621) și valoarea contabilă se trece la cheltuieli (721)."
+  ],
+  k: [["Valoare amortizabilă", "Costul activului minus valoarea reziduală."], ["Valoare contabilă", "Costul minus amortizarea acumulată."], ["Casare", "Scoaterea din uz a unui activ uzat."]],
+  a: [["113", "Amortizarea imobilizărilor necorporale", "Se creditează cu amortizarea"], ["713", "Cheltuieli administrative", "Se debitează dacă activul e de uz administrativ"], ["621", "Venituri din operațiuni cu active imobilizate", "Preț de vânzare"], ["721", "Cheltuieli cu active imobilizate", "Valoarea contabilă la ieșire"]],
+  j: [
+    J("Amortizarea lunară a licenței (cost 12 000, 5 ani, rezidual 0)", "713", "113", "200"),
+    J("Vânzarea licenței (preț 5 000, fără TVA)", "221", "621", "5 000"),
+    J("Anularea amortizării acumulate", "113", "112", "4 000"),
+    J("Valoarea contabilă rămasă (12 000 − 4 000)", "721", "112", "8 000")
+  ],
+  q: [
+    Q(1, "Amortizarea este:", "repartizarea sistematică a valorii amortizabile pe durata de utilizare", "scăderea prețului pe piață", "plata impozitului pe venit", "majorarea costului activului", "Amortizarea transferă treptat costul activului în cheltuieli."),
+    Q(2, "Cost 12 000 lei, valoare reziduală 0, durata 5 ani, metoda liniară. Amortizarea anuală este:", "2 400", "1 200", "3 000", "12 000", "12 000 / 5 = 2 400 lei pe an."),
+    Q(3, "Formula contabilă a calculării amortizării unei licențe de uz administrativ:", "Dt 713 Ct 113", "Dt 113 Ct 713", "Dt 112 Ct 113", "Dt 721 Ct 113", "Se recunoaște cheltuiala (debit) și crește amortizarea acumulată (credit 113)."),
+    Q(4, "Licență cu costul de 12 000 și amortizare acumulată de 4 000 este vândută cu 5 000 lei. Rezultatul vânzării este:", "pierdere de 3 000", "profit de 3 000", "pierdere de 7 000", "profit de 5 000", "Valoarea contabilă 8 000, preț 5 000, deci pierdere 3 000."),
+    Q(5, "Un pirat vinde un brevet pentru „harta comorii” (cost 20 000, amortizat 12 000) cu 10 000 lei. Care este rezultatul?", "Profit de 2 000", "Pierdere de 2 000", "Profit de 10 000", "Pierdere de 8 000", "Valoarea contabilă = 20 000 − 12 000 = 8 000. Prețul 10 000 − 8 000 = profit 2 000.")
+  ] },
+{ n: 6, g: "Imobilizări", t: "Componența, caracteristica și clasificarea imobilizărilor corporale",
+  th: [
+    "Imobilizările corporale sunt active tangibile deținute pentru producție, livrarea de bunuri și servicii, închiriere sau administrare, cu durata de utilizare mai mare de un an și valoare peste pragul stabilit de entitate.",
+    "Componența: terenuri, mijloace fixe (clădiri, construcții speciale, mașini și utilaje, mijloace de transport, mobilier, tehnică de calcul), resurse minerale.",
+    "Clasificare după destinație: productive și neproductive. După utilizare: în exploatare, în rezervă, în conservare. După proprietate: proprii și luate în leasing.",
+    "Terenurile nu se amortizează.",
+    "Evaluarea inițială: la costul de achiziție sau de producție."
+  ],
+  k: [["Mijloc fix", "Activ corporal cu durată mai mare de un an, folosit în activitate."], ["Uzură", "Pierderea valorii activului prin utilizare."], ["Prag valoric", "Limita de la care un bun este imobilizare, stabilită în politica contabilă."]],
+  a: [["121", "Imobilizări corporale în curs de execuție", "Active neterminate sau neinstalate"], ["122", "Terenuri", "Nu se amortizează"], ["123", "Mijloace fixe", "Clădiri, utilaje, transport"], ["129", "Deprecierea mijloacelor fixe", "Ajustare pentru depreciere"]],
+  j: [],
+  q: [
+    Q(1, "Durata de utilizare a unui mijloc fix este mai mare de:", "12 luni (1 an)", "1 lună", "3 luni", "5 ani", "Activele cu durata de utilizare sub 1 an se tratează ca stocuri sau cheltuieli."),
+    Q(2, "Care activ NU se amortizează?", "Terenul", "Clădirea", "Autoturismul", "Calculatorul", "Terenul nu se uzează, deci nu se amortizează."),
+    Q(3, "Evidența mijloacelor fixe se ține pe contul:", "123", "122", "121", "211", "123 – mijloace fixe. 122 – terenuri. 121 – în curs de execuție."),
+    Q(4, "O construcție neterminată se ține pe contul:", "121", "123", "122", "111", "Contul 121 reflectă imobilizările corporale în curs de execuție."),
+    Q(5, "Castelul folosit ca sediu al companiei „Zmeul SRL” și terenul pe care stă se evidențiază:", "Castelul pe 123, terenul pe 122", "Ambele pe 123", "Ambele pe 122", "Castelul pe 211, terenul pe 123", "Clădirea este mijloc fix (123), terenul este cont separat (122) și nu se amortizează.")
+  ] },
+{ n: 7, g: "Imobilizări", t: "Contabilitatea intrării imobilizărilor corporale",
+  th: [
+    "Costul de achiziție = prețul de cumpărare + taxele nerecuperabile + cheltuieli de transport, montaj, instalare, pregătire a activului pentru utilizare. TVA deductibil nu intră în cost.",
+    "Intrări: procurare contra plată, construcție în regie proprie, aport la capital, primire gratuită, schimb.",
+    "Activul care necesită montaj se ține mai întâi pe 121, iar la darea în exploatare: Dt 123 Ct 121.",
+    "Terenul procurat: Dt 122 Ct 521.",
+    "Documente: factura, actul de primire-predare, fișa mijlocului fix."
+  ],
+  k: [["Regie proprie", "Construcție realizată de entitate cu resurse proprii."], ["Dare în exploatare", "Momentul când activul e gata de utilizare."]],
+  a: [["123", "Mijloace fixe", "Se debitează la intrare"], ["121", "Imobilizări corporale în curs de execuție", "Până la darea în exploatare"], ["122", "Terenuri", "Pentru terenuri"], ["521", "Datorii comerciale curente", "Furnizori"]],
+  j: [
+    J("Utilaj procurat (factura, fără TVA)", "123", "521", "50 000"),
+    J("TVA deductibil", "534", "521", "10 000"),
+    J("Cheltuieli de transport (alt furnizor)", "123", "521", "2 000"),
+    J("Utilaj cu montaj: se ține în curs de execuție", "121", "521", "30 000"),
+    J("Darea în exploatare după montaj", "123", "121", "30 000"),
+    J("Procurarea unui teren", "122", "521", "90 000")
+  ],
+  q: [
+    Q(1, "Costul de achiziție al unui mijloc fix include:", "prețul de cumpărare și cheltuielile direct atribuibile (transport, montaj)", "doar prețul din factură, cu orice TVA", "doar cheltuielile de transport", "amortizarea viitoare", "Se capitalizează tot ce e necesar ca activul să fie gata de utilizare."),
+    Q(2, "Formula contabilă la procurarea unui mijloc fix de la furnizor (fără TVA):", "Dt 123 Ct 521", "Dt 521 Ct 123", "Dt 211 Ct 521", "Dt 123 Ct 242", "Se majorează activul și apare datoria."),
+    Q(3, "Utilaj: 50 000 lei plus transport 2 000 lei; TVA deductibil se trece separat. Costul în contul 123:", "52 000", "50 000", "62 000", "64 400", "Transportul se capitalizează, TVA deductibil nu."),
+    Q(4, "Utilajul necesită montaj și încă nu e gata. Inițial se înregistrează pe:", "121, iar la darea în exploatare Dt 123 Ct 121", "123, apoi se amortizează imediat", "129", "211, apoi se trece prin 713", "Contul 121 acumulează costul până la finalizare."),
+    Q(5, "Oligarhul „Delfin SRL” procură un submarin ca mijloc fix: preț 100 000, transport subteran 3 000, taxă nerecuperabilă „pentru sirene” 1 000, TVA deductibil 20 000. Costul inițial în 123:", "104 000", "100 000", "124 000", "103 000", "Costul = 100 000 + 3 000 + 1 000 = 104 000. TVA deductibil se exclude.")
+  ] },
+{ n: 8, g: "Stocuri", t: "Componența, caracteristica și clasificarea stocurilor de mărfuri și materiale",
+  th: [
+    "Stocurile sunt active curente deținute pentru vânzare în activitatea obișnuită, aflate în proces de producție sau sub formă de materiale pentru consum.",
+    "Componența: materiale (materii prime, auxiliare, combustibil, ambalaje, piese de schimb), obiecte de mică valoare și scurtă durată, producție în curs, produse, mărfuri.",
+    "Evaluare: la cel mai mic dintre cost și valoarea realizabilă netă.",
+    "Costul stocurilor: preț de cumpărare + taxe nerecuperabile + transport + alte costuri direct atribuibile.",
+    "Metode de evaluare la ieșire: identificarea specifică, FIFO, costul mediu ponderat.",
+    "Mărfurile sunt bunuri procurate pentru revânzare fără prelucrare."
+  ],
+  k: [["Valoare realizabilă netă", "Prețul estimat de vânzare minus costurile de finalizare și vânzare."], ["FIFO", "Primul intrat, primul ieșit."], ["Cost mediu ponderat", "Costul total împărțit la cantitatea totală."], ["OMSD", "Obiecte de mică valoare și scurtă durată."]],
+  a: [["211", "Materiale", "Stoc de materiale"], ["213", "Obiecte de mică valoare și scurtă durată", "OMSD"], ["215", "Producția în curs de execuție", "Producție neterminată"], ["216", "Produse", "Producție finită"], ["217", "Mărfuri", "Pentru revânzare"], ["218", "Ajustări pentru deprecierea stocurilor", "Reglementare"]],
+  j: [],
+  q: [
+    Q(1, "Stocurile se evaluează la:", "cel mai mic dintre cost și valoarea realizabilă netă", "cel mai mare dintre cost și prețul de vânzare", "valoarea nominală", "valoarea de la finele anului trecut", "Prudența cere ca stocul să nu fie supraevaluat."),
+    Q(2, "Mărfurile sunt:", "bunuri procurate pentru revânzare, fără prelucrare", "bunuri produse de entitate", "active cu durata mai mare de un an", "creanțe de la clienți", "Mărfurile se evidențiază pe contul 217."),
+    Q(3, "Care metodă se află printre cele admise pentru evaluarea stocurilor la ieșire?", "FIFO", "Metoda după culoarea facturii", "Metoda amortizării liniare", "Metoda soldului creditor", "FIFO, costul mediu ponderat și identificarea specifică sunt metode de evaluare a stocurilor."),
+    Q(4, "Pe ce cont se țin materialele?", "211", "217", "216", "122", "211 – materiale. 217 – mărfuri. 216 – produse."),
+    Q(5, "Un alchimist deține: plumb pentru experiențe (consumabil), aur obținut din plumb (produs finit), pietre procurate pentru revânzare. Cum se clasifică în ordine?", "Materiale (211), produse (216), mărfuri (217)", "Mărfuri, materiale, produse", "Produse, produse, materiale", "Mijloace fixe, produse, mărfuri", "Ce se consumă este material, ce se produce este produs, ce se revinde neprelucrat este marfă.")
+  ] },
+{ n: 9, g: "Stocuri", t: "Contabilitatea materialelor",
+  th: [
+    "Intrări: procurare de la furnizori, producere proprie, aport la capital, primire gratuită.",
+    "Documentele: factura, avizul de expediție, nota de recepție.",
+    "Costul de intrare include prețul și cheltuielile de transport și procurare, fără TVA deductibil.",
+    "Ieșiri: consum în producție, necesități administrative, vânzare, pierderi. Se evaluează prin FIFO, cost mediu ponderat sau identificare specifică.",
+    "La consum, valoarea trece în cheltuieli (de exemplu 713 pentru nevoi administrative, 712 pentru distribuire)."
+  ],
+  k: [["Notă de recepție", "Document de primire a materialelor în depozit."], ["Bon de consum", "Document de eliberare a materialelor."]],
+  a: [["211", "Materiale", "Debit la intrare, credit la ieșire"], ["521", "Datorii comerciale curente", "Furnizori"], ["713", "Cheltuieli administrative", "Consum pentru administrare"], ["712", "Cheltuieli de distribuire", "Consum pentru distribuire"]],
+  j: [
+    J("Materiale procurate (factura, fără TVA)", "211", "521", "4 000"),
+    J("TVA deductibil", "534", "521", "800"),
+    J("Transport facturat separat de alt furnizor", "211", "521", "200"),
+    J("Materiale eliberate pentru nevoi administrative", "713", "211", "1 500"),
+    J("Plata furnizorului", "521", "242", "5 000")
+  ],
+  q: [
+    Q(1, "Materialele se contabilizează pe contul:", "211", "217", "123", "241", "Contul 211 – Materiale."),
+    Q(2, "Formula la procurarea materialelor de la furnizor (fără TVA):", "Dt 211 Ct 521", "Dt 521 Ct 211", "Dt 217 Ct 521", "Dt 211 Ct 242", "Se majorează stocul și apare datoria față de furnizor."),
+    Q(3, "Materiale eliberate pentru nevoile administrației:", "Dt 713 Ct 211", "Dt 211 Ct 713", "Dt 712 Ct 217", "Dt 211 Ct 521", "Consumul scade stocul (credit 211) și majorează cheltuielile (debit 713)."),
+    Q(4, "FIFO: stoc de 10 unități la 5 lei și 10 unități la 7 lei. Se consumă 12 unități. Costul consumat:", "64", "70", "84", "60", "10 × 5 + 2 × 7 = 64 lei."),
+    Q(5, "Alchimistul „Aur SRL” procură 100 g de praf de stele la 50 lei/g (fără TVA), plus transport de la un dragon, 500 lei, facturat separat. Costul în 211 (fără TVA):", "5 500", "5 000", "6 500", "5 100", "5 000 + 500 = 5 500. Transportul se include în costul stocului.")
+  ] },
+{ n: 10, g: "Stocuri", t: "Contabilitatea mărfurilor",
+  th: [
+    "Marfa este evaluată la costul de achiziție: prețul de cumpărare + transport și alte costuri direct atribuibile, fără TVA deductibil.",
+    "La vânzare se recunosc două lucruri: venitul din vânzări (611) și costul mărfurilor vândute (711).",
+    "Profit brut = venit din vânzări − costul vânzărilor.",
+    "TVA colectat se arată separat, ca datorie față de buget (534).",
+    "Documente: factura, avizul, bonul fiscal, nota de recepție."
+  ],
+  k: [["Costul vânzărilor", "Costul mărfurilor sau produselor livrate, cont 711."], ["Profit brut", "Diferența dintre venitul din vânzări și costul vânzărilor."], ["TVA colectat", "TVA calculat la vânzare, datorat bugetului."]],
+  a: [["217", "Mărfuri", "Debit la intrare, credit la vânzare"], ["611", "Venituri din vânzări", "Preț de vânzare"], ["711", "Costul vânzărilor", "Costul mărfii vândute"], ["221", "Creanțe comerciale", "Clienți"]],
+  j: [
+    J("Marfă procurată (fără TVA)", "217", "521", "10 000"),
+    J("TVA deductibil", "534", "521", "2 000"),
+    J("Marfă vândută pe credit (preț fără TVA)", "221", "611", "15 000"),
+    J("TVA colectat", "221", "534", "3 000"),
+    J("Costul mărfii vândute", "711", "217", "10 000"),
+    J("Încasarea de la client", "242", "221", "18 000")
+  ],
+  q: [
+    Q(1, "Pe ce cont se țin mărfurile?", "217", "211", "216", "611", "217 – mărfuri."),
+    Q(2, "Costul mărfii vândute se înregistrează prin formula:", "Dt 711 Ct 217", "Dt 217 Ct 711", "Dt 611 Ct 217", "Dt 221 Ct 711", "Scade stocul (credit 217) și apare costul vânzărilor (debit 711)."),
+    Q(3, "Marfa a fost procurată cu 10 000 lei și vândută cu 15 000 lei (fără TVA). Profitul brut este:", "5 000", "15 000", "10 000", "3 000", "15 000 − 10 000 = 5 000."),
+    Q(4, "Marfă procurată cu 8 000 lei plus transport de 400 lei. Se vinde jumătate din ea. Costul vânzărilor:", "4 200", "4 000", "8 400", "4 400", "Costul total 8 400, jumătate = 4 200."),
+    Q(5, "Un vânzător de covoare zburătoare procură 20 de covoare la 1 000 lei și vinde 15 la 1 800 lei (fără TVA). Ce sumă se trece în Dt 711 Ct 217?", "15 000", "20 000", "27 000", "12 000", "15 × 1 000 = 15 000. Venitul 27 000, profit brut 12 000.")
+  ] },
+{ n: 11, g: "Creanțe", t: "Componența, caracteristica și clasificarea creanțelor",
+  th: [
+    "Creanța este dreptul entității de a primi de la terți bani, bunuri sau servicii.",
+    "Clasificare după termen: pe termen lung (peste 12 luni) și curente.",
+    "Clasificare după natură: comerciale (clienți), avansuri acordate, ale părților afiliate, ale bugetului, ale personalului, alte creanțe.",
+    "Creanțele curente se reflectă pe conturile 221–226 și 231–234.",
+    "Creanțele apar din livrări pe credit, avansuri, supraplăți la buget, sume date personalului etc."
+  ],
+  k: [["Debitor", "Persoana care datorează entității."], ["Avans acordat", "Plată făcută înainte de primirea bunurilor sau serviciilor."], ["Părți afiliate", "Entități sau persoane aflate sub control sau influență comună."]],
+  a: [["221", "Creanțe comerciale", "Clienți"], ["222", "Corecții (provizioane) privind creanțele compromise", "Reglementare"], ["223", "Creanțe ale părților afiliate", ""], ["224", "Avansuri acordate curente", ""], ["225", "Creanțe ale bugetului", ""], ["226", "Creanțe ale personalului", ""], ["231", "Creanțe privind veniturile din utilizarea de către terți a activelor entității", "Dobânzi, dividende, redevențe"], ["234", "Alte creanțe curente", ""]],
+  j: [],
+  q: [
+    Q(1, "Creanța este:", "dreptul entității de a primi de la terți bani, bunuri sau servicii", "datoria entității față de furnizori", "un stoc de mărfuri", "capital social", "Creanța este un activ: ceea ce ne datorează alții."),
+    Q(2, "Suma datorată de un client pentru marfa livrată pe credit este creanță:", "comercială (cont 221)", "a bugetului (cont 225)", "a personalului (cont 226)", "financiară pe termen lung", "Clienții se evidențiază pe 221."),
+    Q(3, "Contul 225 reflectă creanțele:", "bugetului", "personalului", "părților afiliate", "comerciale", "225 – Creanțe ale bugetului."),
+    Q(4, "Care pereche cont – conținut este corectă?", "226 – creanțe ale personalului", "224 – creanțe ale bugetului", "225 – creanțe comerciale", "221 – avansuri primite", "224 – avansuri acordate. 225 – bugetul. 221 – comerciale."),
+    Q(5, "O vrăjitoare împrumută unui angajat 500 lei pentru poțiuni, urmând să-i rețină din salariu. Ce creanță apare?", "Creanță a personalului (226)", "Comercială (221)", "A bugetului (225)", "Avans acordat (224)", "Sumele de recuperat de la angajați se reflectă pe 226.")
+  ] }
+);
+window.TOPICS.push(
+{ n: 12, g: "Creanțe", t: "Recunoașterea și evaluarea creanțelor",
+  th: [
+    "Recunoaștere: creanța comercială apare când entitatea livrează bunurile sau prestează serviciile și îi revine dreptul de a încasa.",
+    "Evaluarea inițială: la valoarea contraprestației (valoarea tranzacției), fără TVA inclus în venit.",
+    "Creanțele în valută se recalculează la cursul oficial al BNM la data tranzacției și la data raportării.",
+    "Evaluarea ulterioară: la valoarea netă de realizat = valoarea creanței − corecția (provizionul) pentru creanțe compromise.",
+    "Creanța compromisă (probabil nerecuperabilă) se reflectă printr-o corecție, pe cont separat (222), pe seama cheltuielilor."
+  ],
+  k: [["Valoare netă de realizat", "Valoarea creanței minus corecția pentru creanțe compromise."], ["Creanță compromisă", "Creanță care probabil nu va fi încasată."], ["Corecție (provizion)", "Ajustare care reduce valoarea creanței în bilanț."]],
+  a: [["221", "Creanțe comerciale", "Valoarea totală a creanței"], ["222", "Corecții (provizioane) privind creanțele compromise", "Reglementare, sold creditor"], ["714", "Alte cheltuieli din activitatea operațională", "Cheltuiala cu corecția"]],
+  j: [
+    J("Constituirea corecției pentru creanțe compromise", "714", "222", "1 000"),
+    J("Trecerea creanței compromise la pierderi, pe seama corecției", "222", "221", "1 000")
+  ],
+  q: [
+    Q(1, "La ce valoare se recunosc inițial creanțele comerciale?", "La valoarea contraprestației (valoarea tranzacției)", "La costul de producție al mărfii", "La valoarea reziduală", "La valoarea nominală a capitalului", "Creanța se recunoaște la valoarea pe care entitatea are dreptul să o încaseze."),
+    Q(2, "Valoarea netă de realizat a creanțelor este:", "creanța totală minus corecția pentru creanțe compromise", "creanța totală plus TVA", "creanța totală plus dobânda", "doar corecția", "În bilanț creanțele se prezintă după scăderea corecțiilor."),
+    Q(3, "Formula pentru constituirea corecției pentru creanțe compromise:", "Dt 714 Ct 222", "Dt 222 Ct 714", "Dt 221 Ct 611", "Dt 242 Ct 221", "Cheltuiala (debit 714) și corecția (credit 222)."),
+    Q(4, "Creanța totală este de 5 000 lei, iar corecția pentru compromise 1 000 lei. În bilanț creanța apare cu:", "4 000", "5 000", "6 000", "1 000", "5 000 − 1 000 = 4 000 lei."),
+    Q(5, "Clientul-fantomă „Casper” datorează 2 000 lei și a dispărut în ceață. Corecția este de 100%. Înregistrarea:", "Dt 714 Ct 222 în sumă de 2 000", "Dt 222 Ct 714 în sumă de 2 000", "Dt 221 Ct 611 în sumă de 2 000", "Dt 242 Ct 221 în sumă de 2 000", "Se recunoaște cheltuiala și se creează corecția, creanța rămâne pe 221 până la scoaterea din evidență.")
+  ] },
+{ n: 13, g: "Creanțe", t: "Contabilitatea creanțelor comerciale",
+  th: [
+    "Creanțele comerciale apar la livrarea mărfurilor, produselor, serviciilor pe credit și se țin pe contul 221.",
+    "La vânzare: Dt 221 Ct 611 (venit) și Dt 221 Ct 534 (TVA colectat).",
+    "Încasarea: Dt 242 (sau 241) Ct 221.",
+    "Avansurile acordate furnizorilor se țin pe contul 224, iar la livrare se compensează cu datoria pe 521.",
+    "Evidența analitică se ține pe fiecare client."
+  ],
+  k: [["Client", "Cumpărătorul care datorează entității."], ["Factură fiscală", "Document care confirmă livrarea și TVA."]],
+  a: [["221", "Creanțe comerciale", "Debit la livrare, credit la încasare"], ["611", "Venituri din vînzări", "Venit"], ["534", "Datorii față de buget", "TVA colectat"], ["224", "Avansuri acordate curente", "Avansuri către furnizori"]],
+  j: [
+    J("Livrare pe credit (preț fără TVA)", "221", "611", "12 000"),
+    J("TVA colectat (20%)", "221", "534", "2 400"),
+    J("Încasare de la client pe contul curent", "242", "221", "14 400"),
+    J("Avans acordat furnizorului", "224", "242", "3 000"),
+    J("Compensarea avansului la livrare", "521", "224", "3 000")
+  ],
+  q: [
+    Q(1, "Clienții se evidențiază pe contul:", "221", "521", "225", "241", "221 – creanțe comerciale."),
+    Q(2, "Livrarea de servicii pe credit (venitul fără TVA):", "Dt 221 Ct 611", "Dt 611 Ct 221", "Dt 242 Ct 611", "Dt 221 Ct 521", "Creanța crește (debit 221), venitul apare (credit 611)."),
+    Q(3, "Încasarea în numerar de la un client:", "Dt 241 Ct 221", "Dt 221 Ct 241", "Dt 242 Ct 611", "Dt 241 Ct 611", "Numerarul crește, creanța scade."),
+    Q(4, "Marfă livrată pe credit: 12 000 lei plus TVA 20%. Suma debitată în 221:", "14 400", "12 000", "2 400", "9 600", "Creanța include și TVA: 12 000 + 2 400."),
+    Q(5, "„Sirena SRL” livrează cântece pe credit: 10 000 lei plus TVA 20%. Clientul plătește 5 000 imediat. Soldul pe 221 rămas:", "7 000", "10 000", "5 000", "2 000", "Total 12 000 − 5 000 încasat = 7 000.")
+  ] },
+{ n: 14, g: "Creanțe", t: "Contabilitatea creanțelor privind decontările cu bugetul",
+  th: [
+    "Creanțele bugetului se țin pe contul 225 și apar când entitatea a plătit mai mult decât datorează (supraplăți) sau are sume de recuperat de la buget.",
+    "Supraplată: Dt 225 Ct 242.",
+    "Restituirea de la buget: Dt 242 Ct 225.",
+    "Supraplata poate fi compensată cu plăți viitoare către buget.",
+    "Soldul 225 arată suma de recuperat de la buget."
+  ],
+  k: [["Supraplată", "Suma plătită peste obligația reală."], ["Compensare", "Acoperirea unei datorii cu o creanță."]],
+  a: [["225", "Creanțe ale bugetului", "Sume de recuperat de la buget"], ["534", "Datorii față de buget", "Obligații către buget"], ["242", "Conturi curente în monedă națională", "Bani în cont"]],
+  j: [
+    J("Plată în plus la buget", "225", "242", "500"),
+    J("Restituirea de către buget", "242", "225", "300"),
+    J("Compensarea supraplății cu obligațiile curente", "534", "225", "200")
+  ],
+  q: [
+    Q(1, "Contul pentru creanțele bugetului:", "225", "226", "221", "534", "225 – creanțe ale bugetului."),
+    Q(2, "Entitatea a plătit în plus la buget 500 lei din contul curent:", "Dt 225 Ct 242", "Dt 242 Ct 225", "Dt 534 Ct 242", "Dt 225 Ct 611", "Apare dreptul de a primi banii înapoi."),
+    Q(3, "Bugetul restituie supraplata în contul curent:", "Dt 242 Ct 225", "Dt 225 Ct 242", "Dt 534 Ct 225", "Dt 241 Ct 534", "Banii intră în cont, creanța se stinge."),
+    Q(4, "Entitatea a plătit 7 000 lei, iar datoria reală era 6 200 lei. Creanța față de buget este:", "800", "7 000", "6 200", "13 200", "7 000 − 6 200 = 800 lei."),
+    Q(5, "„Zâna SRL” a plătit din greșeală 500 lei în plus la buget, iar fiscul i-a restituit 300. Soldul pe 225:", "200", "500", "300", "800", "500 − 300 = 200 lei de recuperat.")
+  ] },
+{ n: 15, g: "Creanțe", t: "Contabilitatea creanțelor personalului",
+  th: [
+    "Creanțele personalului se țin pe contul 226: avansuri pentru cheltuieli de deplasare sau gospodărești, împrumuturi acordate angajaților, sume imputate.",
+    "Eliberarea avansului: Dt 226 Ct 241.",
+    "Raportul de avans aprobat: Dt 713 (sau alt cont de cheltuieli/stocuri) Ct 226.",
+    "Restituirea soldului neutilizat: Dt 241 Ct 226.",
+    "Evidența se ține pe fiecare persoană responsabilă."
+  ],
+  k: [["Avans spre decontare", "Sumă dată angajatului pentru cheltuieli ale entității."], ["Raport de avans", "Document care justifică cheltuielile din avans."]],
+  a: [["226", "Creanțe ale personalului", "Avansuri, împrumuturi, imputări"], ["241", "Casa", "Numerar"], ["713", "Cheltuieli administrative", "Cheltuieli confirmate prin raport"]],
+  j: [
+    J("Eliberarea avansului din casă", "226", "241", "1 000"),
+    J("Raportul de avans aprobat (cheltuieli administrative)", "713", "226", "800"),
+    J("Restituirea soldului neutilizat în casă", "241", "226", "200")
+  ],
+  q: [
+    Q(1, "Creanțele personalului se țin pe contul:", "226", "225", "221", "224", "226 – creanțe ale personalului."),
+    Q(2, "Eliberarea unui avans din casă pentru o deplasare:", "Dt 226 Ct 241", "Dt 241 Ct 226", "Dt 713 Ct 241", "Dt 531 Ct 241", "Avansul este o creanță față de angajat."),
+    Q(3, "Raportul de avans este aprobat (cheltuieli administrative):", "Dt 713 Ct 226", "Dt 226 Ct 713", "Dt 241 Ct 226", "Dt 713 Ct 241", "Cheltuielile se recunosc, creanța se stinge."),
+    Q(4, "Avans eliberat 1 000 lei, cheltuit conform raportului 800 lei. Suma de restituit:", "200", "800", "1 000", "1 800", "1 000 − 800 = 200 lei."),
+    Q(5, "Magicianul-angajat primește 2 000 lei avans pentru „pulbere de unicorn” și justifică 1 700 lei. Ce se întâmplă cu diferența?", "300 lei se restituie în casă: Dt 241 Ct 226", "Se trece la cheltuieli fără documente", "Se trece la venituri", "Dispare automat", "Soldul neutilizat al avansului se restituie entității.")
+  ] },
+{ n: 16, g: "Creanțe", t: "Contabilitatea altor creanțe curente",
+  th: [
+    "Alte creanțe curente: creanțe privind veniturile din utilizarea de către terți a activelor entității (dobânzi, dividende, redevențe) – contul 231, creanțe preliminate – 232, creanțe curente privind asigurările – 233, alte creanțe curente – 234.",
+    "Dividendele de primit: Dt 231 Ct 622 (venituri financiare).",
+    "Încasarea: Dt 242 Ct 231.",
+    "Fiecare creanță se urmărește pe debitor."
+  ],
+  k: [["Redevență", "Plată pentru dreptul de a folosi un activ (de exemplu o marcă)."], ["Dividende", "Parte din profit distribuită asociaților."]],
+  a: [["231", "Creanțe privind veniturile din utilizarea de către terți a activelor entității", "Dobânzi, dividende, redevențe"], ["233", "Creanțe curente privind asigurările", ""], ["234", "Alte creanțe curente", ""], ["622", "Venituri financiare", "Venituri din dobânzi/dividende"]],
+  j: [
+    J("Dividende de primit", "231", "622", "1 000"),
+    J("Încasarea dividendelor în cont", "242", "231", "1 000")
+  ],
+  q: [
+    Q(1, "Contul „Alte creanțe curente”:", "234", "221", "225", "226", "234 – alte creanțe curente."),
+    Q(2, "Dividende de primit de la o entitate în care ai participații:", "Dt 231 Ct 622", "Dt 622 Ct 231", "Dt 221 Ct 611", "Dt 242 Ct 611", "Apare creanța și venitul financiar."),
+    Q(3, "Încasarea creanței prin virament în contul curent:", "Dt 242 Ct 231", "Dt 231 Ct 242", "Dt 242 Ct 221", "Dt 241 Ct 231", "Banii intră în cont, creanța se stinge."),
+    Q(4, "Care este creanță privind utilizarea activelor entității de către terți?", "Redevența de primit pentru o marcă dată în folosință", "Datoria către furnizor", "Avansul primit de la client", "Salariul calculat", "Redevențele, dobânzile și dividendele sunt astfel de creanțe."),
+    Q(5, "„Zmeul SRL” a dat unui vampir marca sa în folosință, pentru redevență de 1 000 lei lunar, neplătită. Contul creanței:", "231", "221", "225", "226", "Redevența de primit se reflectă pe contul 231.")
+  ] },
+{ n: 17, g: "Numerar", t: "Noțiunea, componența și caracteristica numerarului",
+  th: [
+    "Numerarul include banii în casă, conturile curente bancare și alte conturi bancare, în moneda națională și în valută.",
+    "Componența: casa (241), conturi curente în monedă națională (242), conturi curente în valută străină (243), alte conturi bancare (244).",
+    "Caracteristică: cel mai lichid activ, se folosește imediat pentru plăți.",
+    "Operațiunile se confirmă cu documente: ordin de încasare, ordin de plată, extras de cont.",
+    "Operațiunile în valută se recalculează în lei la cursul oficial BNM."
+  ],
+  k: [["Lichiditate", "Capacitatea activului de a fi transformat rapid în bani."], ["Extras de cont", "Document bancar cu mișcările din cont."]],
+  a: [["241", "Casa", "Numerar în casierie"], ["242", "Conturi curente în monedă națională", "Bani în cont, lei"], ["243", "Conturi curente în valută străină", "Bani în cont, valută"], ["244", "Alte conturi bancare", ""]],
+  j: [],
+  q: [
+    Q(1, "Numerarul include:", "banii în casă și în conturile bancare curente", "doar bancnotele din casă", "mărfurile din depozit", "creanțele de la clienți", "Numerarul – mijloace bănești în casă și în conturi."),
+    Q(2, "Casa este contul:", "241", "242", "243", "221", "241 – Casa."),
+    Q(3, "Contul curent în valută străină:", "243", "242", "241", "244", "243 – conturi curente în valută străină."),
+    Q(4, "Care NU face parte din numerar?", "Creanța față de un client", "Soldul din casă", "Soldul din contul curent în lei", "Soldul din contul în euro", "Creanța este un drept de a încasa, nu bani disponibili."),
+    Q(5, "Vistieria dragonului: 300 lei în casă, 5 000 lei în cont curent și 100 EUR în cont valutar (curs 20 lei). Total mijloace bănești în lei:", "7 300", "5 300", "5 400", "7 000", "300 + 5 000 + 100 × 20 = 7 300 lei.")
+  ] },
+{ n: 18, g: "Numerar", t: "Contabilitatea numerarului din casierie",
+  th: [
+    "Casa se ține pe contul 241. Încasările se confirmă cu ordin de încasare, plățile cu ordin de plată (în numerar).",
+    "Se ține registrul casei, iar casierul calculează zilnic soldul.",
+    "Se respectă limita soldului casei și plafonul plăților în numerar, stabilite de lege.",
+    "Se efectuează inventarierea numerarului, iar lipsurile și plusurile se clarifică și se înregistrează conform deciziei."
+  ],
+  k: [["Registrul casei", "Evidența cronologică a intrărilor și ieșirilor de numerar."], ["Inventariere", "Verificarea existenței reale a valorilor."]],
+  a: [["241", "Casa", "Debit la încasare, credit la plată"], ["242", "Conturi curente în monedă națională", "Contul bancar"]],
+  j: [
+    J("Încasare de la client în numerar", "241", "221", "1 000"),
+    J("Ridicarea numerarului de la bancă", "241", "242", "5 000"),
+    J("Depunerea numerarului în cont", "242", "241", "2 000"),
+    J("Plata din casă a unei cheltuieli administrative", "713", "241", "300")
+  ],
+  q: [
+    Q(1, "Încasările în numerar se confirmă cu:", "ordinul de încasare", "extrasul de cont", "factura fiscală", "statul de plată", "Ordinul de încasare însoțește fiecare intrare de numerar."),
+    Q(2, "Retragerea numerarului de la bancă în casă:", "Dt 241 Ct 242", "Dt 242 Ct 241", "Dt 241 Ct 221", "Dt 211 Ct 241", "Casa crește, contul bancar scade."),
+    Q(3, "Depunerea numerarului din casă în contul curent:", "Dt 242 Ct 241", "Dt 241 Ct 242", "Dt 242 Ct 221", "Dt 713 Ct 241", "Contul bancar crește, casa scade."),
+    Q(4, "Sold inițial în casă 1 000, încasări 4 000, plăți 3 500. Soldul final:", "1 500", "500", "4 500", "8 500", "1 000 + 4 000 − 3 500 = 1 500."),
+    Q(5, "Casierul „Hobbit” descoperă la inventariere o lipsă de 100 lei. Ce trebuie făcut?", "Se clarifică cauza și se înregistrează conform deciziei, cu documente", "Se ignoră, fiind o sumă mică", "Se trece pe capitalul social", "Se șterge din registrul casei", "Lipsurile se constată prin inventariere, se explică și se tratează conform documentelor.")
+  ] },
+{ n: 19, g: "Numerar", t: "Contabilitatea numerarului în conturile curente în monedă națională",
+  th: [
+    "Contul 242 reflectă mijloacele bănești din conturile bancare în lei.",
+    "Documentele: extrasul de cont, ordinul de plată, dispoziția de plată.",
+    "Intrări: încasări de la clienți, credite, aporturi la capital. Ieșiri: plăți furnizorilor, buget, salarii, rambursări.",
+    "Se face periodic confruntarea soldului din contabilitate cu extrasul băncii."
+  ],
+  k: [["Extras bancar", "Document emis de bancă cu operațiunile din cont."], ["Confruntare", "Comparația datelor entității cu datele băncii."]],
+  a: [["242", "Conturi curente în monedă națională", "Bani în cont, lei"], ["511", "Credite bancare pe termen scurt", "Credit primit"], ["521", "Datorii comerciale curente", "Furnizori"]],
+  j: [
+    J("Încasare de la client", "242", "221", "6 000"),
+    J("Plata furnizorului", "521", "242", "4 000"),
+    J("Credit bancar primit pe termen scurt", "242", "511", "20 000"),
+    J("Comision bancar (cheltuieli administrative)", "713", "242", "50"),
+    J("Aport la capital depus în cont (capital subscris)", "242", "313", "100 000")
+  ],
+  q: [
+    Q(1, "Contul curent în monedă națională este:", "242", "241", "243", "244", "242 – conturi curente în lei."),
+    Q(2, "Încasarea de la client în contul bancar:", "Dt 242 Ct 221", "Dt 221 Ct 242", "Dt 241 Ct 221", "Dt 242 Ct 611", "Banii intră în cont și scade creanța."),
+    Q(3, "Plata unui furnizor din contul curent:", "Dt 521 Ct 242", "Dt 242 Ct 521", "Dt 211 Ct 242", "Dt 221 Ct 242", "Datoria scade (debit 521), banii scad (credit 242)."),
+    Q(4, "Sold inițial 10 000, încasări 6 000, plăți 4 000. Soldul final:", "12 000", "10 000", "8 000", "20 000", "10 000 + 6 000 − 4 000 = 12 000."),
+    Q(5, "Fondatorul-dragon depune în contul curent 100 000 lei ca aport (capitalul subscris era înregistrat). Formula:", "Dt 242 Ct 313", "Dt 242 Ct 311", "Dt 313 Ct 242", "Dt 242 Ct 611", "Aportul băneros stinge capitalul nevărsat (313).")
+  ] },
+{ n: 20, g: "Numerar", t: "Contabilitatea numerarului în conturile curente în valută străină",
+  th: [
+    "Contul 243 reflectă mijloacele bănești în valută.",
+    "La înregistrare, suma în valută se convertește în lei la cursul oficial BNM din ziua operațiunii.",
+    "La data raportării soldul se recalculează la cursul din acea zi.",
+    "Diferențele de curs pozitive se înregistrează la venituri financiare (622), cele negative la cheltuieli financiare (722).",
+    "Evidența se ține în valută și în lei."
+  ],
+  k: [["Curs oficial", "Cursul stabilit de Banca Națională a Moldovei."], ["Diferență de curs", "Rezultatul modificării cursului între două date."]],
+  a: [["243", "Conturi curente în valută străină", "Valută"], ["622", "Venituri financiare", "Diferențe de curs pozitive"], ["722", "Cheltuieli financiare", "Diferențe de curs negative"]],
+  j: [
+    J("Încasare 500 EUR de la client (curs 20)", "243", "221", "10 000"),
+    J("Diferență de curs pozitivă la reevaluare (curs 20,5)", "243", "622", "250"),
+    J("Diferență de curs negativă la reevaluare (curs 19,6)", "722", "243", "200")
+  ],
+  q: [
+    Q(1, "Operațiunile în valută se înregistrează în lei la cursul oficial al:", "BNM din ziua operațiunii", "băncii comerciale cea mai mare", "ultimului an", "stabilit de client", "Se folosește cursul oficial BNM."),
+    Q(2, "Contul curent în valută:", "243", "242", "241", "244", "243 – conturi curente în valută străină."),
+    Q(3, "Diferența pozitivă de curs la un activ în valută:", "Dt 243 Ct 622", "Dt 722 Ct 243", "Dt 622 Ct 243", "Dt 243 Ct 722", "Activul crește (debit), apare venit financiar (credit 622)."),
+    Q(4, "Sold 500 EUR înregistrat la curs 20; la data raportării cursul este 19,6. Rezultatul reevaluării:", "Pierdere de 200 lei: Dt 722 Ct 243", "Câștig de 200 lei: Dt 243 Ct 622", "Pierdere de 100 lei", "Nicio diferență", "500 × (20 − 19,6) = 200 lei. Activul scade, apare cheltuială financiară."),
+    Q(5, "Un pirat încasează 1 000 USD la curs 18, iar apoi cursul urcă la 18,5. Câștigul de curs în lei:", "500", "18 500", "50", "1 000", "1 000 × (18,5 − 18) = 500 lei.")
+  ] },
+{ n: 21, g: "Capital", t: "Definiția și structura capitalului propriu",
+  th: [
+    "Capitalul propriu este partea din activele entității rămasă după scăderea datoriilor: Capital propriu = Active − Datorii.",
+    "Structura: capital social (311), capital nevărsat (313), capital de rezervă (321), rezultatul reportat (331–333), fonduri și alte elemente (341).",
+    "Capitalul social este cuantumul aporturilor fondatorilor, stabilit în actele de constituire.",
+    "Capitalul nevărsat este partea subscrisă, dar încă neachitată.",
+    "Rezultatul reportat include profitul nerepartizat sau pierderea neacoperită din anii precedenți și rezultatul perioadei."
+  ],
+  k: [["Capital social", "Totalul aporturilor fondatorilor."], ["Capital de rezervă", "Rezerve constituite din profit."], ["Profit nerepartizat", "Profitul care nu a fost distribuit."]],
+  a: [["311", "Capital social", "Credit la subscriere"], ["313", "Capital nevărsat", "Partea subscrisă și neachitată"], ["321", "Capital de rezervă", "Rezerve"], ["332", "Profit nerepartizat (pierdere neacoperită) al anilor precedenți", ""], ["333", "Profit net (pierdere netă) al perioadei de gestiune", ""], ["341", "Fonduri", ""]],
+  j: [],
+  q: [
+    Q(1, "Capitalul propriu este egal cu:", "Active − Datorii", "Active + Datorii", "Datorii − Active", "Venituri − Cheltuieli", "Capitalul propriu este activul net al entității."),
+    Q(2, "Capitalul nevărsat este reflectat pe contul:", "313", "311", "321", "332", "313 – capital nevărsat."),
+    Q(3, "Capitalul de rezervă se ține pe contul:", "321", "311", "313", "341", "321 – capital de rezervă."),
+    Q(4, "Active 500 000 lei, datorii 200 000 lei. Capitalul propriu:", "300 000", "700 000", "200 000", "500 000", "500 000 − 200 000 = 300 000."),
+    Q(5, "Activele unei entități vrăjitorești valorează 1 000 000 lei (inclusiv „bila de cristal”), iar datoriile 1 250 000 lei. Capitalul propriu este:", "Negativ: −250 000 lei", "Pozitiv: 250 000 lei", "Egal cu zero", "1 000 000 lei", "Datoriile depășesc activele, deci capitalul propriu este negativ.")
+  ] },
+{ n: 22, g: "Capital", t: "Contabilitatea formării și modificării capitalului social",
+  th: [
+    "Formarea: fondatorii subscriu capitalul (Dt 313 Ct 311) și îl varsă în numerar sau în natură.",
+    "Aportul bănesc: Dt 242 (sau 241) Ct 313. Aportul în natură: Dt 123/112/211 Ct 313.",
+    "Majorarea capitalului: din aporturi suplimentare sau din profitul nerepartizat (Dt 332 Ct 311).",
+    "Micșorarea: se reduce capitalul social (Dt 311) și se recunoaște datoria față de proprietari (Ct 536).",
+    "Modificările se înregistrează la organul de înregistrare și în actele constitutive."
+  ],
+  k: [["Subscriere", "Angajamentul fondatorului de a aduce un aport."], ["Aport în natură", "Aport sub formă de bunuri, nu bani."]],
+  a: [["311", "Capital social", ""], ["313", "Capital nevărsat", ""], ["536", "Datorii față de proprietari", ""], ["332", "Profit nerepartizat (pierdere neacoperită) al anilor precedenți", ""]],
+  j: [
+    J("Subscrierea capitalului social", "313", "311", "100 000"),
+    J("Aport bănesc în contul curent", "242", "313", "60 000"),
+    J("Aport în natură (utilaj)", "123", "313", "40 000"),
+    J("Majorarea capitalului din profit nerepartizat", "332", "311", "20 000"),
+    J("Micșorarea capitalului, datorat fondatorilor", "311", "536", "10 000")
+  ],
+  q: [
+    Q(1, "Subscrierea capitalului social la constituire:", "Dt 313 Ct 311", "Dt 311 Ct 313", "Dt 242 Ct 311", "Dt 242 Ct 611", "Se creează capitalul social și partea nevărsată."),
+    Q(2, "Aport bănesc vărsat în contul curent (capital subscris):", "Dt 242 Ct 313", "Dt 313 Ct 242", "Dt 242 Ct 311", "Dt 241 Ct 311", "Contul se majorează, capitalul nevărsat scade."),
+    Q(3, "Aport sub formă de utilaj, capitalul fiind subscris:", "Dt 123 Ct 313", "Dt 313 Ct 123", "Dt 211 Ct 313", "Dt 123 Ct 311", "Aportul în natură stinge capitalul nevărsat."),
+    Q(4, "Majorarea capitalului social din profitul nerepartizat al anilor precedenți:", "Dt 332 Ct 311", "Dt 311 Ct 332", "Dt 242 Ct 311", "Dt 333 Ct 321", "Profitul reportat se transformă în capital social."),
+    Q(5, "Trei bufoni fondează „Circ SRL” cu capital subscris de 90 000 lei (câte 30 000). Unul varsă 30 000 în cont, altul un cort evaluat la 30 000, al treilea nimic încă. Soldul debitor al contului 313:", "30 000", "90 000", "60 000", "0", "Subscris 90 000 − vărsat 60 000 = 30 000 rămân nevărsate.")
+  ] }
+);
+window.TOPICS.push(
+{ n: 23, g: "Datorii", t: "Definirea, clasificarea, recunoașterea și evaluarea datoriilor",
+  th: [
+    "Datoria este o obligație prezentă a entității, rezultată din evenimente trecute, a cărei stingere presupune ieșirea de resurse care aduc beneficii economice.",
+    "Clasificare după termen: pe termen lung (peste 12 luni, clasa 4) și curente (sub 12 luni, clasa 5).",
+    "Clasificare după natură: financiare (credite, împrumuturi), comerciale (furnizori), față de personal, privind asigurările, față de buget, avansuri primite, venituri anticipate, provizioane.",
+    "Recunoaștere: când apare obligația, ieșirea de resurse este probabilă și valoarea poate fi evaluată fiabil.",
+    "Evaluare: la valoarea de stingere (valoarea tranzacției). Datoriile în valută se recalculează la cursul BNM."
+  ],
+  k: [["Creditor", "Persoana căreia îi datorează entitatea."], ["Scadență", "Data la care datoria trebuie achitată."], ["Provizion", "Datorie cu termen sau valoare incerte."]],
+  a: [["411", "Credite bancare pe termen lung", ""], ["421", "Datorii comerciale pe termen lung", ""], ["511", "Credite bancare pe termen scurt", ""], ["512", "Împrumuturi pe termen scurt", ""], ["521", "Datorii comerciale curente", ""], ["523", "Avansuri primite curente", ""], ["531", "Datorii față de personal privind retribuirea muncii", ""], ["534", "Datorii față de buget", ""]],
+  j: [],
+  q: [
+    Q(1, "Datoria este:", "o obligație a entității a cărei stingere presupune ieșirea de resurse", "dreptul de a primi bani de la client", "un aport al fondatorului", "un venit viitor", "Datoria este opusul creanței: ce datorează entitatea altora."),
+    Q(2, "O datorie curentă are scadența:", "în cel mult 12 luni", "peste 12 luni", "niciodată", "doar la lichidare", "Datoriile curente se achită în ciclul normal sau în maximum un an."),
+    Q(3, "Datoriile comerciale față de furnizori se țin pe contul:", "521", "511", "531", "534", "521 – datorii comerciale curente."),
+    Q(4, "Care este datorie financiară?", "Creditul bancar pe termen scurt (511)", "Datoria către furnizorul de materiale", "Salariul calculat", "TVA colectat", "Creditele și împrumuturile sunt datorii financiare."),
+    Q(5, "Un troll ia de la banca din poveste un credit de 50 000 lei pe 8 luni. Cum se clasifică?", "Datorie financiară curentă (511)", "Datorie comercială curentă", "Datorie pe termen lung (411)", "Capital propriu", "Creditul sub 12 luni este curent și financiar.")
+  ] },
+{ n: 24, g: "Datorii", t: "Contabilitatea datoriilor financiare",
+  th: [
+    "Datoriile financiare: credite bancare (411 pe termen lung, 511 pe termen scurt) și alte împrumuturi (512).",
+    "Primirea creditului: Dt 242 Ct 511. Rambursarea: Dt 511 Ct 242.",
+    "Dobânda calculată se recunoaște ca cheltuială financiară (722) și se arată în analitic la datoria față de bancă.",
+    "Partea din creditul pe termen lung scadentă în următoarele 12 luni se reclasifică în datorii curente (Dt 411 Ct 511).",
+    "Documente: contractul de credit, graficul de rambursare, extrasul de cont."
+  ],
+  k: [["Credit bancar", "Sumă primită de la bancă cu obligația de rambursare și dobândă."], ["Rambursare", "Restituirea sumei împrumutate."]],
+  a: [["511", "Credite bancare pe termen scurt", ""], ["411", "Credite bancare pe termen lung", ""], ["722", "Cheltuieli financiare", "Dobânzi"], ["242", "Conturi curente în monedă națională", ""]],
+  j: [
+    J("Credit bancar pe termen scurt primit în cont", "242", "511", "20 000"),
+    J("Dobânda calculată", "722", "511", "1 200"),
+    J("Rambursarea creditului și a dobânzii", "511", "242", "21 200"),
+    J("Reclasificarea părții curente a creditului pe termen lung", "411", "511", "10 000")
+  ],
+  q: [
+    Q(1, "Creditul bancar pe termen scurt se ține pe contul:", "511", "521", "411", "531", "511 – credite bancare pe termen scurt."),
+    Q(2, "Primirea unui credit bancar în contul curent:", "Dt 242 Ct 511", "Dt 511 Ct 242", "Dt 242 Ct 311", "Dt 242 Ct 611", "Banii cresc, apare datoria."),
+    Q(3, "Rambursarea creditului din contul curent:", "Dt 511 Ct 242", "Dt 242 Ct 511", "Dt 722 Ct 242", "Dt 511 Ct 611", "Datoria scade, contul bancar scade."),
+    Q(4, "Credit 20 000 lei, dobândă calculată 1 200 lei, plată integrală. Suma plătită băncii:", "21 200", "20 000", "1 200", "18 800", "20 000 + 1 200 = 21 200."),
+    Q(5, "Un cavaler ia un credit de 30 000 lei pe 18 luni. După 6 luni, ce se face cu partea scadentă în următoarele 12 luni?", "Se reclasifică din 411 în 511 (Dt 411 Ct 511)", "Se trece pe venituri", "Se ignoră", "Se trece în capital social", "Partea scadentă sub 12 luni devine datorie curentă.")
+  ] },
+{ n: 25, g: "Datorii", t: "Contabilitatea datoriilor comerciale",
+  th: [
+    "Datoriile comerciale față de furnizori se țin pe contul 521. Apar la primirea stocurilor, serviciilor sau activelor pe credit.",
+    "La procurare: Dt 211/217/112/123 Ct 521. TVA deductibil: Dt 534 Ct 521.",
+    "Plata: Dt 521 Ct 242 (sau 241).",
+    "Avansurile primite de la clienți: Dt 242 Ct 523. La livrare se compensează cu creanța: Dt 523 Ct 221.",
+    "Evidența analitică se ține pe fiecare furnizor."
+  ],
+  k: [["Furnizor", "Persoana de la care entitatea procură bunuri sau servicii."], ["Avans primit", "Plată primită de la client înainte de livrare."]],
+  a: [["521", "Datorii comerciale curente", "Credit la intrarea bunurilor, debit la plată"], ["523", "Avansuri primite curente", "Avansuri de la clienți"], ["217", "Mărfuri", ""]],
+  j: [
+    J("Marfă primită de la furnizor (fără TVA)", "217", "521", "8 000"),
+    J("Plată parțială către furnizor", "521", "242", "5 000"),
+    J("Avans primit de la client", "242", "523", "3 000"),
+    J("Compensarea avansului la livrare", "523", "221", "3 000")
+  ],
+  q: [
+    Q(1, "Furnizorii se evidențiază pe contul:", "521", "221", "523", "531", "521 – datorii comerciale curente."),
+    Q(2, "Marfă primită de la furnizor pe credit (fără TVA):", "Dt 217 Ct 521", "Dt 521 Ct 217", "Dt 217 Ct 242", "Dt 221 Ct 611", "Stocul crește, apare datoria."),
+    Q(3, "Plata furnizorului din contul curent:", "Dt 521 Ct 242", "Dt 242 Ct 521", "Dt 217 Ct 242", "Dt 521 Ct 241", "Datoria scade, banii din cont scad."),
+    Q(4, "Datorie către furnizor 8 000 lei, plătit 5 000 lei. Soldul datoriei:", "3 000", "5 000", "8 000", "13 000", "8 000 − 5 000 = 3 000."),
+    Q(5, "Un dragon-client plătește avans de 3 000 lei pentru un scut de pitic ce va fi livrat peste o lună. Pe ce cont apare avansul?", "523 – avansuri primite (Dt 242 Ct 523)", "224 – avansuri acordate", "521 – furnizori", "611 – venituri", "Avansul primit este o datorie față de client până la livrare.")
+  ] },
+{ n: 26, g: "Datorii", t: "Contabilitatea datoriilor față de personal și privind asigurările",
+  th: [
+    "Datoriile față de personal privind retribuirea muncii: contul 531. Datoriile privind asigurările sociale și medicale: contul 533.",
+    "Calculul salariului: Dt 713 (sau alt cont de cheltuieli) Ct 531.",
+    "Rețineri din salariu: contribuțiile angajatului (Dt 531 Ct 533) și impozitul pe venit (Dt 531 Ct 534).",
+    "Contribuțiile angajatorului se calculează peste salariu: Dt 713 Ct 533.",
+    "Plata salariului net: Dt 531 Ct 241 sau 242.",
+    "Cotele din exemple sunt ipotetice: se verifică în legislația în vigoare."
+  ],
+  k: [["Salariu brut", "Salariul înainte de rețineri."], ["Salariu net", "Suma plătită angajatului după rețineri."], ["Contribuție de asigurări sociale", "Plată obligatorie pentru pensii și protecție socială."]],
+  a: [["531", "Datorii față de personal privind retribuirea muncii", ""], ["533", "Datorii privind asigurările sociale și medicale", ""], ["534", "Datorii față de buget", "Impozit pe venit reținut"], ["713", "Cheltuieli administrative", "Salariul personalului administrativ"]],
+  j: [
+    J("Calculul salariului brut (personal administrativ)", "713", "531", "10 000"),
+    J("Reținerea contribuțiilor angajatului (cote ipotetice)", "531", "533", "1 050"),
+    J("Reținerea impozitului pe venit (calcul simplificat)", "531", "534", "1 000"),
+    J("Contribuțiile angajatorului (cotă ipotetică 24%)", "713", "533", "2 400"),
+    J("Plata salariului net din contul curent", "531", "242", "7 950")
+  ],
+  q: [
+    Q(1, "Datoriile față de personal privind retribuirea muncii se țin pe contul:", "531", "533", "534", "226", "531 – datorii față de personal privind retribuirea muncii."),
+    Q(2, "Calculul salariului personalului administrativ:", "Dt 713 Ct 531", "Dt 531 Ct 713", "Dt 531 Ct 242", "Dt 713 Ct 533", "Cheltuiala apare în debit, datoria în credit."),
+    Q(3, "Reținerea contribuției de asigurări a angajatului din salariu:", "Dt 531 Ct 533", "Dt 533 Ct 531", "Dt 713 Ct 533", "Dt 531 Ct 534", "Datoria față de personal scade, datoria față de asigurări crește."),
+    Q(4, "Salariu brut 10 000, rețineri 1 050 plus 1 000. Suma de plătit angajatului:", "7 950", "10 000", "8 950", "9 000", "10 000 − 1 050 − 1 000 = 7 950."),
+    Q(5, "Vampirul-contabil lucrează doar noaptea: brut 10 000, rețineri 2 050, contribuții suplimentare ale angajatorului 2 400. Cât costă el entitatea (cheltuiala 713)?", "12 400", "10 000", "7 950", "8 000", "Cheltuiala totală = brut 10 000 + contribuții ale angajatorului 2 400.")
+  ] },
+{ n: 27, g: "Datorii", t: "Contabilitatea datoriilor față de buget",
+  th: [
+    "Datoriile față de buget se țin pe contul 534: TVA, impozit pe venit al entității, impozit pe venit reținut din salarii, alte impozite și taxe.",
+    "TVA colectat (la vânzare): Dt 221 Ct 534. TVA deductibil (la procurare): Dt 534 Ct 521.",
+    "TVA de plată = TVA colectat − TVA deductibil.",
+    "Impozitul pe venit calculat al entității: Dt 731 Ct 534.",
+    "Achitarea: Dt 534 Ct 242."
+  ],
+  k: [["TVA", "Taxa pe valoarea adăugată."], ["TVA colectat", "TVA adăugat la prețul vânzărilor."], ["TVA deductibil", "TVA plătit furnizorilor, care se scade din datorie."]],
+  a: [["534", "Datorii față de buget", ""], ["731", "Cheltuieli privind impozitul pe venit", ""], ["225", "Creanțe ale bugetului", "Dacă plata depășește datoria"]],
+  j: [
+    J("TVA colectat la vânzare", "221", "534", "4 000"),
+    J("TVA deductibil la procurare", "534", "521", "2 500"),
+    J("Impozit pe venit calculat al entității", "731", "534", "1 800"),
+    J("Plata către buget", "534", "242", "3 300")
+  ],
+  q: [
+    Q(1, "Datoriile față de buget se țin pe contul:", "534", "531", "225", "521", "534 – datorii față de buget."),
+    Q(2, "Impozitul pe venit calculat al entității:", "Dt 731 Ct 534", "Dt 534 Ct 731", "Dt 713 Ct 534", "Dt 731 Ct 242", "Apare cheltuială de impozit și datoria față de buget."),
+    Q(3, "Achitarea datoriei către buget din contul curent:", "Dt 534 Ct 242", "Dt 242 Ct 534", "Dt 225 Ct 242", "Dt 534 Ct 611", "Datoria scade, banii din cont scad."),
+    Q(4, "TVA colectat 4 000 lei, TVA deductibil 2 500 lei. TVA de plătit:", "1 500", "6 500", "2 500", "4 000", "4 000 − 2 500 = 1 500."),
+    Q(5, "Gnomul „Impozit SRL” colectează TVA de 900 lei, dar are TVA deductibil de 1 400 lei. Ce rezultă?", "TVA de recuperat de 500 lei (deductibilul depășește colectatul)", "TVA de plată 2 300", "TVA de plată 500", "TVA de plată 900", "1 400 − 900 = 500 lei de recuperat sau de compensat cu perioadele viitoare.")
+  ] },
+{ n: 28, g: "Venituri", t: "Definirea, clasificarea, recunoașterea și evaluarea veniturilor",
+  th: [
+    "Venitul este creșterea beneficiilor economice în perioada de gestiune sub formă de intrări de active sau micșorare de datorii, care majorează capitalul propriu (fără aporturile proprietarilor).",
+    "Clasificare: venituri din activitatea operațională (611, 612) și venituri din alte activități (621, 622).",
+    "Vânzarea bunurilor se recunoaște când riscurile și beneficiile semnificative au trecut la cumpărător și suma poate fi evaluată fiabil.",
+    "Serviciile se recunosc după gradul de execuție.",
+    "Evaluare: la valoarea justă a contraprestației primite sau de primit, fără TVA, după scăderea reducerilor."
+  ],
+  k: [["Venit", "Creștere de beneficii economice care majorează capitalul propriu."], ["Reducere comercială", "Scădere din preț acordată clientului."]],
+  a: [["611", "Venituri din vînzări", "Vânzări de mărfuri, produse, servicii"], ["612", "Alte venituri din activitatea operațională", ""], ["621", "Venituri din operațiuni cu active imobilizate", ""], ["622", "Venituri financiare", ""]],
+  j: [],
+  q: [
+    Q(1, "Veniturile majorează:", "capitalul propriu", "datoriile", "stocurile", "creanțele pe termen lung", "Veniturile cresc capitalul propriu prin profit."),
+    Q(2, "Venitul din vânzarea mărfurilor se înregistrează pe contul:", "611", "711", "621", "622", "611 – venituri din vânzări."),
+    Q(3, "Venitul din vânzarea bunurilor se recunoaște când:", "riscurile și beneficiile semnificative au trecut la cumpărător", "se semnează contractul de furnizare", "marfa este comandată", "se emite oferta", "Momentul transferului riscurilor și beneficiilor este criteriul de bază."),
+    Q(4, "Marfă vândută cu 10 000 lei plus TVA 2 000 lei. Venitul în 611:", "10 000", "12 000", "2 000", "8 000", "TVA nu este venit, ci datorie față de buget."),
+    Q(5, "Un zeu al ploii vinde clientului un abonament la furtuni pe un an, 12 000 lei, plătit integral. Au trecut 3 luni. Ce venit se recunoaște?", "3 000, proporțional cu serviciul prestat", "12 000 imediat", "0, tot venitul vine la sfârșit", "6 000, jumătate din sumă", "Venitul se recunoaște după gradul de execuție: 12 000 × 3/12 = 3 000.")
+  ] },
+{ n: 29, g: "Venituri", t: "Evidența veniturilor din activitatea operațională",
+  th: [
+    "Contul 611 reflectă veniturile din vânzarea mărfurilor, produselor și prestarea serviciilor.",
+    "Contul 612 reflectă alte venituri din activitatea operațională (de exemplu chirie încasată din activitatea secundară).",
+    "La vânzare pe credit: Dt 221 Ct 611. La vânzare cu numerar: Dt 241 Ct 611.",
+    "Reducerile comerciale scad venitul net.",
+    "La sfârșit de perioadă veniturile se compară cu cheltuielile pentru a determina rezultatul."
+  ],
+  k: [["Venit net din vânzări", "Venitul brut minus reducerile."], ["Alte venituri operaționale", "Venituri din activitatea de bază secundară."]],
+  a: [["611", "Venituri din vînzări", ""], ["612", "Alte venituri din activitatea operațională", ""], ["221", "Creanțe comerciale", ""], ["241", "Casa", ""]],
+  j: [
+    J("Vânzare pe credit (fără TVA)", "221", "611", "15 000"),
+    J("TVA colectat", "221", "534", "3 000"),
+    J("Vânzare cu numerar", "241", "611", "2 000"),
+    J("Alte venituri operaționale (chirie de încasat)", "221", "612", "1 000")
+  ],
+  q: [
+    Q(1, "Veniturile din vânzări se țin pe contul:", "611", "612", "711", "622", "611 – venituri din vînzări."),
+    Q(2, "Vânzare cu încasare imediată în numerar (fără TVA):", "Dt 241 Ct 611", "Dt 611 Ct 241", "Dt 221 Ct 611", "Dt 241 Ct 711", "Numerarul crește, venitul se recunoaște."),
+    Q(3, "Alte venituri din activitatea operațională se înregistrează pe:", "612", "611", "621", "722", "612 – alte venituri din activitatea operațională."),
+    Q(4, "Venituri din vânzări 50 000 lei, reduceri comerciale acordate 2 000 lei. Venitul net:", "48 000", "52 000", "50 000", "2 000", "50 000 − 2 000 = 48 000."),
+    Q(5, "„Bard SRL” livrează pe credit 100 de cântece la 150 lei (fără TVA 20%). Formulele sunt:", "Dt 221 Ct 611 15 000 și Dt 221 Ct 534 3 000", "Dt 221 Ct 611 18 000", "Dt 611 Ct 221 15 000", "Dt 241 Ct 611 15 000 și Dt 534 Ct 221 3 000", "Venitul este 15 000, TVA colectat 3 000, creanța totală 18 000.")
+  ] },
+{ n: 30, g: "Venituri", t: "Evidența veniturilor din alte tipuri de activități",
+  th: [
+    "Alte activități includ activitatea de investiții și cea financiară.",
+    "Contul 621: venituri din operațiuni cu active imobilizate (de exemplu prețul de vânzare a unui mijloc fix).",
+    "Contul 622: venituri financiare (dobânzi, dividende, diferențe de curs pozitive).",
+    "Vânzare imobilizare: Dt 221 Ct 621, iar valoarea contabilă se trece la cheltuieli (721).",
+    "Diferență de curs pozitivă: Dt 243 Ct 622."
+  ],
+  k: [["Venit financiar", "Dobânzi, dividende, diferențe de curs pozitive."], ["Venit din active imobilizate", "Preț de vânzare a imobilizărilor."]],
+  a: [["621", "Venituri din operațiuni cu active imobilizate", ""], ["622", "Venituri financiare", ""], ["231", "Creanțe privind veniturile din utilizarea de către terți a activelor entității", ""]],
+  j: [
+    J("Vânzarea unui mijloc fix (preț fără TVA)", "221", "621", "50 000"),
+    J("Dobânda de primit de la bancă", "231", "622", "400"),
+    J("Diferență de curs pozitivă", "243", "622", "250")
+  ],
+  q: [
+    Q(1, "Veniturile financiare se țin pe contul:", "622", "611", "621", "612", "622 – venituri financiare."),
+    Q(2, "Prețul de vânzare a unui mijloc fix se înregistrează pe contul de venit:", "621", "611", "612", "622", "621 – venituri din operațiuni cu active imobilizate."),
+    Q(3, "Câștigul din diferența de curs la valută:", "Dt 243 Ct 622", "Dt 722 Ct 243", "Dt 243 Ct 611", "Dt 622 Ct 243", "Activul valutar crește, apare venit financiar."),
+    Q(4, "Care este venit din alte activități (nu din cea operațională)?", "Dobânda de primit de la bancă", "Vânzarea mărfurilor", "Prestarea de servicii către clienți", "Vânzarea produselor", "Dobânzile sunt venituri financiare, deci din alte activități."),
+    Q(5, "Un pirat vinde vasul, un mijloc fix, cu 50 000 lei. Pe ce cont de venit se înregistrează prețul?", "621", "611", "612", "622", "Vânzarea unui activ imobilizat se reflectă pe contul 621.")
+  ] },
+{ n: 31, g: "Cheltuieli", t: "Definirea, clasificarea, recunoașterea și evaluarea cheltuielilor",
+  th: [
+    "Cheltuiala este micșorarea beneficiilor economice sub formă de ieșiri de active sau creștere de datorii, care reduce capitalul propriu (fără distribuiri către proprietari).",
+    "Clasificare: din activitatea operațională (711 costul vânzărilor, 712 cheltuieli de distribuire, 713 cheltuieli administrative, 714 alte cheltuieli operaționale); din alte activități (721 cheltuieli cu active imobilizate, 722 cheltuieli financiare); impozitul pe venit (731).",
+    "Recunoaștere: după principiul corelării cu veniturile și al independenței perioadelor.",
+    "Evaluare: la valoarea justă a plății efectuate sau de efectuat."
+  ],
+  k: [["Corelare", "Cheltuielile se recunosc în aceeași perioadă cu veniturile pe care le generează."], ["Cost", "Resursele consumate pentru a obține un bun sau serviciu."]],
+  a: [["711", "Costul vînzărilor", ""], ["712", "Cheltuieli de distribuire", ""], ["713", "Cheltuieli administrative", ""], ["714", "Alte cheltuieli din activitatea operațională", ""], ["721", "Cheltuieli cu active imobilizate", ""], ["722", "Cheltuieli financiare", ""], ["731", "Cheltuieli privind impozitul pe venit", ""]],
+  j: [],
+  q: [
+    Q(1, "Costul vânzărilor se înregistrează pe contul:", "711", "611", "713", "722", "711 – costul vînzărilor."),
+    Q(2, "Cheltuielile administrative se țin pe contul:", "713", "712", "711", "714", "713 – cheltuieli administrative."),
+    Q(3, "Salariul secretarei se înregistrează ca:", "cheltuială administrativă (713)", "cost al vânzărilor (711)", "venit (611)", "cheltuială financiară (722)", "Personalul administrativ generează cheltuieli administrative."),
+    Q(4, "Care cheltuială este de distribuire (712)?", "Publicitatea pentru produsele vândute", "Salariul directorului", "Dobânda la credit", "Pierderea la vânzarea unui mijloc fix", "Cheltuielile legate de vânzarea și livrarea produselor sunt de distribuire."),
+    Q(5, "Zâna procură o baghetă (marfă) cu 800 lei și o vinde cu 1 000 lei. Ce cheltuială apare la vânzare?", "Costul vânzărilor de 800 lei (711)", "Cheltuială administrativă de 1 000", "Cheltuială financiară de 200", "Nicio cheltuială", "Costul mărfii vândute se transferă în 711 la vânzare.")
+  ] },
+{ n: 32, g: "Cheltuieli", t: "Evidența cheltuielilor ale activității operaționale",
+  th: [
+    "Costul vânzărilor: Dt 711 Ct 217 (mărfuri) sau Ct 216 (produse).",
+    "Cheltuieli de distribuire: publicitate, transport al produselor vândute, salarii ale personalului de vânzări: Dt 712.",
+    "Cheltuieli administrative: salarii ale administrației, servicii comunale, birou, amortizare: Dt 713.",
+    "Alte cheltuieli operaționale: Dt 714 (de exemplu corecții pentru creanțe compromise, pierderi neprevăzute).",
+    "La sfârșitul perioadei cheltuielile se compară cu veniturile pentru a stabili rezultatul."
+  ],
+  k: [["Cheltuieli de distribuire", "Legate de vânzarea și livrarea produselor."], ["Cheltuieli administrative", "Legate de conducerea generală a entității."]],
+  a: [["711", "Costul vînzărilor", ""], ["712", "Cheltuieli de distribuire", ""], ["713", "Cheltuieli administrative", ""], ["714", "Alte cheltuieli din activitatea operațională", ""]],
+  j: [
+    J("Costul mărfii vândute", "711", "217", "10 000"),
+    J("Servicii de publicitate facturate", "712", "521", "800"),
+    J("Salariul personalului administrativ", "713", "531", "6 000"),
+    J("Factura de energie electrică pentru birouri (fără TVA)", "713", "521", "1 000"),
+    J("Corecție pentru creanțe compromise", "714", "222", "500")
+  ],
+  q: [
+    Q(1, "Costul mărfii vândute se înregistrează prin formula:", "Dt 711 Ct 217", "Dt 217 Ct 711", "Dt 611 Ct 217", "Dt 713 Ct 217", "Scade stocul, apare cheltuiala 711."),
+    Q(2, "Serviciile de publicitate facturate de un furnizor:", "Dt 712 Ct 521", "Dt 521 Ct 712", "Dt 713 Ct 242", "Dt 711 Ct 521", "Cheltuiala de distribuire în debit, datoria în credit."),
+    Q(3, "Calculul salariului administratorului entității:", "Dt 713 Ct 531", "Dt 531 Ct 713", "Dt 711 Ct 531", "Dt 713 Ct 242", "Cheltuiala administrativă și datoria față de personal."),
+    Q(4, "Care cheltuială se înregistrează pe contul 714?", "Constituirea corecției pentru creanțe compromise", "Salariul directorului", "Dobânda la credit", "Costul mărfii vândute", "Corecția este altă cheltuială din activitatea operațională."),
+    Q(5, "Clovnul-director primește factura de energie electrică pentru birourile circului: 1 000 lei fără TVA. Formula cheltuielii:", "Dt 713 Ct 521 în sumă de 1 000", "Dt 521 Ct 713 în sumă de 1 000", "Dt 711 Ct 521 în sumă de 1 000", "Dt 712 Ct 242 în sumă de 1 200", "Energia pentru birouri este cheltuială administrativă, datoria față de furnizor este în credit.")
+  ] },
+{ n: 33, g: "Cheltuieli", t: "Evidența cheltuielilor ale altor activități",
+  th: [
+    "Contul 721: cheltuieli cu active imobilizate (de exemplu valoarea contabilă a imobilizărilor vândute sau casate).",
+    "Contul 722: cheltuieli financiare (dobânzi la credite, diferențe de curs negative).",
+    "Contul 731: cheltuieli privind impozitul pe venit.",
+    "Dobânda la credit: Dt 722 Ct 511. Diferența de curs negativă: Dt 722 Ct 243.",
+    "Impozitul pe venit calculat: Dt 731 Ct 534."
+  ],
+  k: [["Cheltuieli financiare", "Dobânzi plătite, diferențe de curs negative."], ["Valoare contabilă", "Costul minus amortizarea acumulată."]],
+  a: [["721", "Cheltuieli cu active imobilizate", ""], ["722", "Cheltuieli financiare", ""], ["731", "Cheltuieli privind impozitul pe venit", ""]],
+  j: [
+    J("Valoarea contabilă a imobilizării vândute", "721", "123", "80 000"),
+    J("Dobânda calculată la credit", "722", "511", "1 200"),
+    J("Diferență de curs negativă", "722", "243", "200"),
+    J("Impozit pe venit calculat", "731", "534", "1 800")
+  ],
+  q: [
+    Q(1, "Cheltuielile financiare se țin pe contul:", "722", "713", "711", "621", "722 – cheltuieli financiare."),
+    Q(2, "Dobânda calculată la un credit bancar pe termen scurt:", "Dt 722 Ct 511", "Dt 511 Ct 722", "Dt 713 Ct 511", "Dt 622 Ct 511", "Dobânda este cheltuială financiară, iar datoria crește."),
+    Q(3, "Valoarea contabilă a unui mijloc fix vândut se trece în cheltuieli pe contul:", "721", "711", "713", "731", "721 – cheltuieli cu active imobilizate."),
+    Q(4, "Impozitul pe venit al entității se înregistrează pe contul de cheltuieli:", "731", "722", "713", "721", "731 – cheltuieli privind impozitul pe venit."),
+    Q(5, "Piratul vinde vasul: valoarea contabilă 80 000 lei, preț de vânzare 50 000 lei. Rezultatul:", "Pierdere de 30 000 lei", "Profit de 30 000 lei", "Pierdere de 80 000 lei", "Profit de 50 000 lei", "50 000 − 80 000 = −30 000 lei.")
+  ] }
+);
+(function () {
+  const T = window.TOPICS.slice().sort((a, b) => a.n - b.n);
+  const GROUPS = ["Toate", "Bazele", "Imobilizări", "Stocuri", "Creanțe", "Numerar", "Capital", "Datorii", "Venituri", "Cheltuieli"];
+  const LV = [
+    { n: 1, name: "Boboc", d: "Definiții și noțiuni de bază" },
+    { n: 2, name: "Practicant", d: "Clasificări, conturi, recunoaștere" },
+    { n: 3, name: "Contabil", d: "Formule contabile" },
+    { n: 4, name: "Contabil-șef", d: "Calcule și capcane" },
+    { n: 5, name: "Legendă", d: "Scenarii extravagante: dragoni, piraț i, vrăjitori" }
+  ];
+  LV[4].d = "Scenarii extravagante: dragoni, pirați, vrăjitori";
+  const RANKS = [[0, "Boboc de birou"], [100, "Practicant la balanță"], [300, "Contabil"], [600, "Contabil-șef"], [1000, "Auditor"], [1600, "Legenda Bilanțului"]];
+  const KEY = "cf-progress-v1";
+  const def = () => ({ xp: 0, topicBest: {}, levelBest: {}, known: {}, unlockAll: false });
+  let S = def();
+  try { const r = localStorage.getItem(KEY); if (r) S = Object.assign(def(), JSON.parse(r)); } catch (e) {}
+  const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} };
+
+  const esc = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+  const shuffle = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+  const $app = document.getElementById("app");
+  const topic = n => T.find(t => t.n === +n);
+  const LETTERS = ["A", "B", "C", "D"];
+
+  let ui = { tab: "teorie", filter: "Toate", q: "", deck: null, reveal: false, ticket: null };
+  let Z = null, tick = null;
+  const clearTimer = () => { if (tick) { clearInterval(tick); tick = null; } };
+
+  function buildQ(src, id) {
+    const o = shuffle(src.o.map((t, i) => ({ t, ok: i === 0 })));
+    return { id, l: src.l, q: src.q, o, c: o.findIndex(x => x.ok), e: src.e };
+  }
+  const poolByLevel = l => { const r = []; T.forEach(t => t.q.forEach((q, i) => { if (q.l === l) r.push(buildQ(q, t.n + ":" + i)); })); return r; };
+  const rank = () => { let r = RANKS[0], nx = null; for (let i = 0; i < RANKS.length; i++) { if (S.xp >= RANKS[i][0]) { r = RANKS[i]; nx = RANKS[i + 1] || null; } } return { r, nx }; };
+  const doneCount = () => T.filter(t => (S.topicBest[t.n] || 0) >= 4).length;
+  const unlocked = n => n === 1 || S.unlockAll || (S.levelBest[n - 1] || 0) >= 60;
+
+  /* ---------- views ---------- */
+  function vHome() {
+    const { r, nx } = rank();
+    const pct = nx ? Math.round(((S.xp - r[0]) / (nx[0] - r[0])) * 100) : 100;
+    const q = ui.q.trim().toLowerCase();
+    const items = T.filter(t => (ui.filter === "Toate" || t.g === ui.filter) && (!q || (t.n + " " + t.t + " " + t.g).toLowerCase().includes(q)));
+    return `<section class="hero">
+      <div><h1>Contabilitate financiară</h1><p class="muted">Cele 33 de teme pentru examen, cu teorie, formule contabile și teste pe 5 nivele.</p></div>
+      <div class="card rank">
+        <div style="display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap"><b>${esc(r[1])}</b><span class="muted">${S.xp} XP · ${doneCount()} din 33 teme stăpânite</span></div>
+        <div class="meter" role="progressbar" aria-valuenow="${pct}" aria-valuemin="0" aria-valuemax="100"><i style="width:${pct}%"></i></div>
+        <span class="muted" style="font-size:14px">${nx ? "Următorul rang: " + esc(nx[1]) + " la " + nx[0] + " XP" : "Ai atins rangul maxim."}</span>
+      </div>
+      <div class="grid g3">
+        <button class="btn pri" data-act="go" data-to="#nivele">Nivele<small>5 trepte, de la Boboc la Legendă</small></button>
+        <button class="btn" data-act="go" data-to="#examen">Mod examen<small>15 întrebări, 15 minute</small></button>
+        <button class="btn" data-act="go" data-to="#bilet">Bilet aleatoriu<small>Tragi o temă și răspunzi oral</small></button>
+      </div>
+    </section>
+    <h2>Temele de examen</h2>
+    <label class="sr" for="q" style="position:absolute;left:-9999px">Caută temă</label>
+    <input class="search" id="q" type="search" placeholder="Caută o temă, de exemplu „creanțe” sau „7”" value="${esc(ui.q)}" autocomplete="off">
+    <div class="chips" role="group" aria-label="Filtrează după grupă">${GROUPS.map(g => `<button class="chip${g === ui.filter ? " on" : ""}" data-act="filter" data-v="${g}">${g}</button>`).join("")}</div>
+    <div class="list" id="tlist">${listHtml(items)}</div>`;
+  }
+  function listHtml(items) {
+    if (!items.length) return `<p class="muted">Nicio temă nu se potrivește căutării.</p>`;
+    return items.map(t => { const b = S.topicBest[t.n] || 0; return `<button class="row${b >= 4 ? " done" : ""}" data-act="go" data-to="#t-${t.n}">
+      <span class="num">${t.n}</span><span><span class="t">${esc(t.t)}</span><br><span class="g">${esc(t.g)}</span></span>
+      <span class="dots" title="Cel mai bun test: ${b}/5">${[1, 2, 3, 4, 5].map(i => `<i class="${i <= b ? "f" : ""}"></i>`).join("")}</span></button>`; }).join("");
+  }
+
+  function vTopic(n) {
+    const t = topic(n);
+    if (!t) return `<p>Tema nu există.</p><button class="btn" data-act="go" data-to="#acasa">Înapoi la teme</button>`;
+    const tabs = [["teorie", "Teorie"], ["conturi", "Conturi și formule"], ["carduri", "Flashcard-uri"], ["test", "Test"]];
+    let body = "";
+    if (ui.tab === "teorie") {
+      body = `<div class="card"><ul class="th">${t.th.map(x => `<li>${esc(x)}</li>`).join("")}</ul></div>
+      <h2>Termeni-cheie</h2><div class="card"><dl>${t.k.map(k => `<div><dt>${esc(k[0])}</dt><dd>${esc(k[1])}</dd></div>`).join("")}</dl></div>`;
+    } else if (ui.tab === "conturi") {
+      body = (t.a.length ? `<h2>Conturi folosite</h2><div class="card tw"><table><thead><tr><th>Cont</th><th>Denumire</th><th>Notă</th></tr></thead><tbody>${t.a.map(a => `<tr><td class="code">${esc(a[0])}</td><td>${esc(a[1])}</td><td class="muted">${esc(a[2] || "")}</td></tr>`).join("")}</tbody></table></div>` : `<div class="card"><p class="muted" style="margin:0">Tema aceasta nu are conturi. Se învață prin definiții și principii.</p></div>`) +
+        (t.j.length ? `<h2>Formule contabile</h2><div class="grid">${t.j.map(j => `<div class="card je"><div class="d">${esc(j.d)}</div><div class="f"><span class="pill">Dt ${esc(j.dt)}</span><span class="pill">Ct ${esc(j.ct)}</span><span class="pill s">${esc(j.s)} lei</span></div></div>`).join("")}</div><p class="muted" style="margin-top:12px;font-size:14px">Sumele sunt exemple. TVA și cotele din exemple sunt ipotetice. Verifică-le cu manualul sau cu profesorul.</p>` : "");
+    } else if (ui.tab === "carduri") {
+      body = vDeck(t);
+    } else {
+      const b = S.topicBest[t.n] || 0;
+      body = `<div class="card"><h3>Test pe tema ${t.n}</h3><p class="muted">5 întrebări, câte una de la fiecare nivel, de la Boboc la Legendă. Cel mai bun scor: <b>${b}/5</b>. Stăpânești tema la 4 din 5.</p>
+      <div class="act"><button class="btn pri" data-act="topicQuiz" data-n="${t.n}">Începe testul</button></div></div>`;
+    }
+    return `<button class="btn sm" data-act="go" data-to="#acasa">← Toate temele</button>
+      <p class="muted" style="margin:16px 0 4px;font-size:14px">Tema ${t.n} · ${esc(t.g)}</p><h1 style="font-size:clamp(24px,5vw,32px)">${esc(t.t)}</h1>
+      <div class="tabs" role="tablist">${tabs.map(x => `<button role="tab" class="${ui.tab === x[0] ? "on" : ""}" data-act="tab" data-v="${x[0]}">${x[1]}</button>`).join("")}</div>${body}`;
+  }
+  function deckOf(t) {
+    const d = [];
+    t.a.forEach(a => d.push({ f: "Ce reprezintă contul " + a[0] + "?", b: a[1], s: a[2] || "" }));
+    t.k.forEach(k => d.push({ f: k[0], b: k[1], s: "" }));
+    t.j.forEach(j => d.push({ f: "Formula contabilă: " + j.d + " (" + j.s + " lei)", b: "Dt " + j.dt + " / Ct " + j.ct, s: "" }));
+    return d;
+  }
+  function vDeck(t) {
+    const deck = deckOf(t);
+    if (!ui.deck || ui.deck.n !== t.n) ui.deck = { n: t.n, i: 0, flip: false };
+    const D = ui.deck; if (D.i >= deck.length) D.i = 0;
+    const c = deck[D.i];
+    const known = deck.filter((_, i) => S.known[t.n + ":" + i]).length;
+    return `<p class="muted" style="font-size:14px">Cardul ${D.i + 1} din ${deck.length} · ${known} cunoscute. Apasă pe card ca să-l întorci.</p>
+      <div class="card fc${D.flip ? " back" : ""}" tabindex="0" role="button" data-act="flip"><div>${esc(D.flip ? c.b : c.f)}${D.flip && c.s ? `<small>${esc(c.s)}</small>` : ""}</div></div>
+      <div class="act"><button class="btn sm" data-act="know" data-v="0">Mai repet</button><button class="btn sm pri" data-act="know" data-v="1">Știu</button></div>`;
+  }
+
+  function vLevels() {
+    return `<h1>Nivele</h1><p class="muted">Fiecare nivel are 10 întrebări alese la întâmplare din toate cele 33 de teme. Treci la următorul nivel cu cel puțin 60%.</p>
+    <div class="list">${LV.map(l => { const ok = unlocked(l.n); const b = S.levelBest[l.n];
+      return `<button class="card lvc l${l.n}${ok ? "" : " lock"}" ${ok ? `data-act="levelQuiz" data-l="${l.n}"` : "disabled"}>
+        <span class="big">${l.n}</span><span><b>${esc(l.name)}</b><br><span class="muted" style="font-size:14px">${esc(l.d)}</span></span>
+        <span class="muted" style="font-size:14px;text-align:right">${ok ? (b != null ? "Cel mai bun: " + b + "%" : "Nejucat") : "Blocat"}</span></button>`; }).join("")}</div>
+    ${S.unlockAll ? "" : `<div class="act"><button class="btn sm" data-act="unlock">Deblochează toate nivelele</button></div>`}`;
+  }
+  function vExam() {
+    return `<h1>Mod examen</h1><div class="card"><p>15 întrebări amestecate (câte 3 de la fiecare nivel), 15 minute, fără explicații pe parcurs. La final primești nota de la 1 la 10 și lista greșelilor.</p>
+      <div class="act"><button class="btn pri" data-act="exam">Începe examenul</button></div></div>`;
+  }
+  function vTicket() {
+    if (!ui.ticket) ui.ticket = T[Math.floor(Math.random() * T.length)].n;
+    const t = topic(ui.ticket);
+    return `<h1>Bilet aleatoriu</h1><p class="muted">Răspunde cu voce tare, ca la examen. Apoi compară cu planul de răspuns.</p>
+    <div class="card"><p class="muted" style="margin:0 0 6px">Subiectul ${t.n}</p><p class="tick">${esc(t.t)}</p>
+    <div class="act"><button class="btn pri" data-act="reveal">${ui.reveal ? "Ascunde planul" : "Arată planul de răspuns"}</button><button class="btn" data-act="newTicket">Alt bilet</button><button class="btn" data-act="go" data-to="#t-${t.n}">Deschide tema</button></div></div>
+    ${ui.reveal ? `<h2>Plan de răspuns</h2><div class="card"><ul class="th">${t.th.map(x => `<li>${esc(x)}</li>`).join("")}</ul></div>${t.j.length ? `<h2>Formule</h2><div class="grid">${t.j.map(j => `<div class="card je"><div class="d">${esc(j.d)}</div><div class="f"><span class="pill">Dt ${esc(j.dt)}</span><span class="pill">Ct ${esc(j.ct)}</span><span class="pill s">${esc(j.s)} lei</span></div></div>`).join("")}</div>` : ""}` : ""}`;
+  }
+
+  /* ---------- quiz ---------- */
+  function startQuiz(cfg) {
+    clearTimer();
+    Z = { cfg, qs: cfg.qs, i: 0, score: 0, picked: null, wrong: [], left: cfg.time || 0, xp: 0, done: false };
+    if (cfg.time) tick = setInterval(() => { Z.left--; const e = document.getElementById("tm"); if (e) e.textContent = fmt(Z.left); if (Z.left <= 0) finish(); }, 1000);
+    render();
+  }
+  const fmt = s => { s = Math.max(0, s); return Math.floor(s / 60) + ":" + String(s % 60).padStart(2, "0"); };
+  function vQuiz() {
+    if (Z.done) return vResult();
+    const q = Z.qs[Z.i], p = Z.picked, exam = !!Z.cfg.time;
+    const lv = LV[q.l - 1];
+    return `<div class="q-top"><span class="lv l${q.l}">Nivel ${q.l} · ${esc(lv.name)}${q.l === 5 ? " · extravagant" : ""}</span>
+      <span class="muted">${esc(Z.cfg.title)}</span><span class="sp">${Z.i + 1}/${Z.qs.length}${Z.cfg.time ? ` · <span id="tm">${fmt(Z.left)}</span>` : ""}</span></div>
+      <div class="meter" style="margin-bottom:18px"><i style="width:${(Z.i / Z.qs.length) * 100}%"></i></div>
+      <div class="card"><p class="q">${esc(q.q)}</p>
+      <div class="opts">${q.o.map((o, i) => `<button class="opt${p !== null ? (i === q.c ? " ok" : i === p ? " bad" : "") : ""}" data-act="ans" data-i="${i}" ${p !== null ? "disabled" : ""}><b>${LETTERS[i]}</b><span>${esc(o.t)}</span></button>`).join("")}</div>
+      ${p !== null && !exam ? `<div class="expl ${p === q.c ? "ok" : "bad"}"><b>${p === q.c ? "Corect." : "Greșit."}</b> ${esc(q.e)}</div>` : ""}
+      ${p !== null ? `<div class="act"><button class="btn pri" data-act="next">${Z.i + 1 >= Z.qs.length ? "Vezi rezultatul" : "Următoarea"}</button></div>` : ""}</div>`;
+  }
+  function answer(i) {
+    if (!Z || Z.done || Z.picked !== null) return;
+    const q = Z.qs[Z.i]; Z.picked = i;
+    if (i === q.c) { Z.score++; Z.xp += 10 * q.l; } else Z.wrong.push({ q, i });
+    render();
+    if (Z.cfg.time) setTimeout(() => { if (Z && !Z.done && Z.qs[Z.i] === q) next(); }, 350);
+  }
+  function next() {
+    if (!Z || Z.picked === null) return;
+    Z.picked = null; Z.i++;
+    if (Z.i >= Z.qs.length) finish(); else render();
+  }
+  function finish() {
+    if (!Z || Z.done) return;
+    clearTimer(); Z.done = true;
+    const pct = Math.round((Z.score / Z.qs.length) * 100);
+    S.xp += Z.xp;
+    if (Z.cfg.onDone) Z.cfg.onDone(Z, pct);
+    save(); render();
+  }
+  function vResult() {
+    const pct = Math.round((Z.score / Z.qs.length) * 100), c = Z.cfg;
+    const grade = Math.max(1, Math.round(pct / 10));
+    return `<h1>${c.exam ? "Nota ta: " + grade : pct >= 60 ? "Bravo!" : "Mai exersează"}</h1>
+      <div class="card"><div class="score">${Z.score}<span class="muted" style="font-size:28px">/${Z.qs.length}</span></div>
+      <p class="muted" style="margin:10px 0 0">${pct}% corecte · +${Z.xp} XP${c.note ? " · " + esc(c.note(pct)) : ""}</p>
+      <div class="act"><button class="btn pri" data-act="again">Încearcă din nou</button><button class="btn" data-act="go" data-to="${c.back}">Înapoi</button></div></div>
+      ${Z.wrong.length ? `<h2>Ce ai greșit</h2><div class="rev">${Z.wrong.map(w => `<div class="card"><p style="font-weight:600;margin:0 0 8px">${esc(w.q.q)}</p><p style="margin:0 0 6px"><span class="muted">Răspunsul tău:</span> ${w.i != null && w.q.o[w.i] ? esc(w.q.o[w.i].t) : "nu ai răspuns"}</p><p style="margin:0 0 6px"><b style="color:var(--ok)">Corect:</b> ${esc(w.q.o[w.q.c].t)}</p><p class="muted" style="margin:0;font-size:15px">${esc(w.q.e)}</p></div>`).join("")}</div>` : ""}`;
+  }
+
+  /* ---------- router ---------- */
+  function route() { const h = location.hash.replace("#", "") || "acasa"; return h; }
+  function render() {
+    const h = route();
+    document.querySelectorAll("nav button").forEach(b => b.classList.toggle("on", b.dataset.nav === (h.startsWith("t-") ? "acasa" : h)));
+    let html;
+    if (Z) html = vQuiz();
+    else if (h.startsWith("t-")) html = vTopic(+h.slice(2));
+    else if (h === "nivele") html = vLevels();
+    else if (h === "examen") html = vExam();
+    else if (h === "bilet") html = vTicket();
+    else html = vHome();
+    $app.innerHTML = html;
+    const qi = document.getElementById("q");
+    if (qi && document.activeElement === document.body && ui.q) { /* keep focus behavior simple */ }
+  }
+  function go(to) { Z = null; clearTimer(); ui.reveal = false; if (location.hash === to) { render(); window.scrollTo(0, 0); } else location.hash = to; }
+  window.addEventListener("hashchange", () => { Z = null; clearTimer(); window.scrollTo(0, 0); render(); });
+
+  function topicQuiz(n) {
+    const t = topic(n);
+    const qs = t.q.map((q, i) => buildQ(q, n + ":" + i)).sort((a, b) => a.l - b.l);
+    startQuiz({ title: "Tema " + n, qs, back: "#t-" + n, retry: () => topicQuiz(n), onDone: (z, pct) => { S.topicBest[n] = Math.max(S.topicBest[n] || 0, z.score); }, note: () => z2(S.topicBest[n]) });
+  }
+  const z2 = b => "Cel mai bun pentru temă: " + b + "/5";
+  function levelQuiz(l) {
+    const qs = shuffle(poolByLevel(l)).slice(0, 10);
+    startQuiz({ title: "Nivel " + l, qs, back: "#nivele", retry: () => levelQuiz(l), onDone: (z, pct) => { S.levelBest[l] = Math.max(S.levelBest[l] || 0, pct); }, note: pct => pct >= 60 && l < 5 ? "Nivelul " + (l + 1) + " este deblocat" : pct >= 60 ? "Nivelul final terminat" : "Ai nevoie de 60% ca să treci mai departe" });
+  }
+  function exam() {
+    let qs = []; for (let l = 1; l <= 5; l++) qs = qs.concat(shuffle(poolByLevel(l)).slice(0, 3));
+    startQuiz({ title: "Examen", qs: shuffle(qs), time: 900, exam: true, back: "#examen", retry: exam, note: () => "Timp rămas " + fmt(Z.left) });
+  }
+
+  document.addEventListener("click", e => {
+    const el = e.target.closest("[data-act]"); if (!el) return;
+    const a = el.dataset.act, d = el.dataset;
+    if (a === "go") go(d.to);
+    else if (a === "tab") { ui.tab = d.v; render(); }
+    else if (a === "filter") { ui.filter = d.v; render(); }
+    else if (a === "topicQuiz") topicQuiz(+d.n);
+    else if (a === "levelQuiz") levelQuiz(+d.l);
+    else if (a === "exam") exam();
+    else if (a === "ans") answer(+d.i);
+    else if (a === "next") next();
+    else if (a === "again") { const r = Z && Z.cfg.retry; if (r) r(); }
+    else if (a === "flip") { ui.deck.flip = !ui.deck.flip; render(); }
+    else if (a === "know") { const t = topic(ui.deck.n), deck = deckOf(t); if (d.v === "1") S.known[t.n + ":" + ui.deck.i] = 1; else delete S.known[t.n + ":" + ui.deck.i]; save(); ui.deck.i = (ui.deck.i + 1) % deck.length; ui.deck.flip = false; render(); }
+    else if (a === "unlock") { S.unlockAll = true; save(); render(); }
+    else if (a === "reveal") { ui.reveal = !ui.reveal; render(); }
+    else if (a === "newTicket") { let n; do { n = T[Math.floor(Math.random() * T.length)].n; } while (n === ui.ticket && T.length > 1); ui.ticket = n; ui.reveal = false; render(); }
+  });
+  document.addEventListener("input", e => {
+    if (e.target.id === "q") { ui.q = e.target.value; const q = ui.q.trim().toLowerCase(); const items = T.filter(t => (ui.filter === "Toate" || t.g === ui.filter) && (!q || (t.n + " " + t.t + " " + t.g).toLowerCase().includes(q))); document.getElementById("tlist").innerHTML = listHtml(items); }
+  });
+  document.addEventListener("keydown", e => {
+    if (e.target.id === "q") return;
+    if (Z && !Z.done) {
+      const k = { "1": 0, "2": 1, "3": 2, "4": 3, a: 0, b: 1, c: 2, d: 3 }[e.key.toLowerCase()];
+      if (k !== undefined && Z.picked === null) answer(k);
+      else if ((e.key === "Enter" || e.key === " ") && Z.picked !== null && !Z.cfg.time) { e.preventDefault(); next(); }
+    } else if ((e.key === "Enter" || e.key === " ") && e.target.dataset && e.target.dataset.act === "flip") { e.preventDefault(); e.target.click(); }
+  });
+  render();
+})();
+</script>
+<script>if("serviceWorker" in navigator){window.addEventListener("load",function(){navigator.serviceWorker.register("sw.js").catch(function(){})})}</script>
+</body>
+</html>
